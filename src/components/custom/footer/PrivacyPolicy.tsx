@@ -2,97 +2,91 @@
 
 import { Button } from "../../ui/button";
 
+const CONTACT = "khanaydin386@gmail.com";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <section className="space-y-2">
+            <h3 className="mt-6 text-lg font-bold text-ink-1">{title}</h3>
+            {children}
+        </section>
+    );
+}
+
 export default function PrivacyPolicyPage({ handleClose }) {
     return (
-        <div className="fixed inset-0 z-50 bg-gray-100 dark:bg-slate-900 midnight:bg-black bg-opacity-95 flex flex-col items-center justify-start overflow-y-auto p-6">
-            <div className="w-full flex justify-between items-center mb-6 max-w-3xl">
-                <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100">
-                    Privacy Policy
-                </h2>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleClose}
-                    className="cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
-                >
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-start overflow-y-auto bg-background p-6">
+            <div className="mb-6 flex w-full max-w-3xl items-center justify-between">
+                <h2 className="text-2xl font-bold text-ink-1">Privacy</h2>
+                <Button variant="ghost" size="sm" onClick={handleClose} className="cursor-pointer">
                     <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
             </div>
 
-            <div className="w-full max-w-3xl space-y-4 text-gray-700 dark:text-gray-300 midnight:text-gray-200 text-sm leading-relaxed">
+            <div className="w-full max-w-3xl space-y-3 text-sm leading-relaxed text-ink-2">
                 <p>
-                    This Privacy Policy describes how <strong>Margin</strong> handles data when you use the app.
+                    This page explains what <strong className="text-ink-1">Margin</strong> does with your data. The short
+                    version: your data lives in your browser, and it only travels when it has to reach VTOP.
                 </p>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Data Storage
-                </h3>
-                <p>
-                    All data fetched from <strong>VTOP</strong> (including your academic data, credentials, or
-                    related content) is stored <strong>locally on your device</strong>. No information from VTOP is
-                    ever uploaded, transmitted, or stored on any external servers controlled by this app.
-                </p>
+                <Section title="Signing in and fetching data">
+                    <p>
+                        Browsers cannot talk to VTOP directly, so Margin uses a relay server (the open-source UniCC
+                        backend at <strong className="text-ink-1">api-unicc.arya22.dev</strong>). When you sign in or
+                        press Refresh, your registration number and password go to that server over HTTPS. It signs in
+                        to VTOP for you and sends your attendance, marks, timetable, calendar and hostel details back.
+                    </p>
+                    <p>
+                        Margin does not run that server and cannot see what it logs. If you are not comfortable with
+                        that, use the sample data instead, or run your own copy of the backend.
+                    </p>
+                </Section>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Cookies & Analytics
-                </h3>
-                <p>
-                    <strong>Margin</strong> uses <strong>Vercel Analytics</strong>
-                    to gather <em>anonymous, aggregate data</em> such as page visits, device types, and general
-                    interaction information. These analytics help improve the app’s performance and user experience.
-                </p>
-                <p>
-                    This data does <strong>not</strong> include any personally identifiable information such as names,
-                    login credentials, or academic records. The analytics cookies are handled by
-                    <strong> Vercel</strong> under its privacy policy.
-                </p>
-                <p>
-                    Margin does not track users, create profiles, sell data, or share analytics with any third party.
-                    These analytics are used purely for <strong>educational and experimental</strong> purposes and can be
-                    cleared anytime by removing browser cookies.
-                </p>
+                <Section title="What stays on your device">
+                    <p>
+                        Everything Margin shows, plus your settings and sign-in details, is kept in your browser&apos;s
+                        local storage. Margin has no database of its own. You can see and delete each stored item under
+                        <strong className="text-ink-1"> Stored data</strong> in the footer, or log out to clear it all.
+                    </p>
+                </Section>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Notifications
-                </h3>
-                <p>
-                    The app does not send any push notifications or background alerts. There are no background
-                    processes that track or monitor user behavior.
-                </p>
+                <Section title="Optional features">
+                    <p>
+                        <strong className="text-ink-1">Notifications</strong> are off unless you turn them on in
+                        Settings. If you do, your browser&apos;s push subscription is stored on the relay server so it can
+                        send you alerts. Turning them off removes it.
+                    </p>
+                    <p>
+                        <strong className="text-ink-1">File uploads</strong>, if you use them, send the chosen file to
+                        the relay server so it can be stored or mailed as you asked.
+                    </p>
+                </Section>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Local Storage
-                </h3>
-                <p>
-                    Settings, preferences, and any cached data are stored using your browser’s local storage
-                    mechanism. This data never leaves your device and can be cleared manually at any time from
-                    within the app.
-                </p>
+                <Section title="No tracking">
+                    <p>
+                        Margin has no analytics, no ads and no tracking cookies. It does not build profiles, and it does
+                        not sell or share your data. The site is hosted on GitHub Pages, which may keep standard server
+                        logs such as IP addresses under GitHub&apos;s own privacy policy.
+                    </p>
+                </Section>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Open Source
-                </h3>
-                <p>
-                    <strong>Margin</strong> is an <strong>open-source project</strong> created for learning and
-                    experimentation purposes. The source code is publicly available, and anyone is welcome to
-                    explore, modify, or contribute improvements through the project’s GitHub repository.
-                </p>
-                <p>
-                    Contributions are voluntary and governed by the project’s open-source license. No data collected
-                    by contributors or modifications affects user privacy or transmits information externally.
-                </p>
+                <Section title="Open source">
+                    <p>
+                        The code is public on GitHub, so anyone can check exactly what Margin sends and where.
+                    </p>
+                </Section>
 
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
-                    Contact
-                </h3>
-                <p>
-                    For any concerns or questions about this Privacy Policy, you can reach out to the developer at
-                    <strong> aryapanwar493@gmail.com</strong>.
-                </p>
+                <Section title="Contact">
+                    <p>
+                        Questions about privacy go to{" "}
+                        <a href={`mailto:${CONTACT}`} className="font-semibold text-ink-1 underline underline-offset-2">
+                            {CONTACT}
+                        </a>
+                        .
+                    </p>
+                </Section>
 
-                <p className="text-xs text-gray-500 dark:text-gray-400 midnight:text-gray-400 mt-6">
-                    Last updated: 11 Nov, 2025
-                </p>
+                <p className="mt-8 text-xs text-ink-3">Last updated 8 December 2026</p>
             </div>
         </div>
     );

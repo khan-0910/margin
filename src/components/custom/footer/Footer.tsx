@@ -62,13 +62,7 @@ export default function Footer({ isLoggedIn }: FooterProps) {
       {showTOS && <TermsOfServicePage handleClose={() => setShowTOS(false)} />}
       <div className="max-w-6xl mx-auto mt-12 px-3 md:px-6 py-6 border-t border-line flex flex-wrap items-center justify-between gap-4">
         <div className="text-xs text-ink-3 leading-5">
-          <p>
-            Margin, built on{" "}
-            <a href="https://github.com/Arya4930/UniCC" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink-1">
-              UniCC by Arya4930
-            </a>{" "}
-            (MIT)
-          </p>
+          <p>Margin. Not affiliated with VIT</p>
           <p>
             <button onClick={() => setShowPolicy(true)} className="underline underline-offset-2 hover:text-ink-1">Privacy</button>
             <span className="mx-2">·</span>
