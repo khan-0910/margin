@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Moon, Sun, MoonStar } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { Button } from "@/components/ui/button"
@@ -13,33 +12,28 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export function IconToggle() {
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = React.useState(false)
+  React.useEffect(() => setMounted(true), [])
+  const opts = [["light", "Paper"], ["dark", "Navy"], ["midnight", "Night"]] as const
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon">
-          <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-          <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-          <MoonStar className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all midnight:scale-100 midnight:rotate-0" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("midnight")}>
-          MidNight
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div role="radiogroup" aria-label="Theme" className="flex gap-0.5 rounded-xl bg-surface-1 p-1">
+      {opts.map(([v, label]) => {
+        const on = mounted && theme === v
+        return (
+          <button
+            key={v}
+            role="radio"
+            aria-checked={on}
+            onClick={() => setTheme(v)}
+            className={`h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150 ${on ? "bg-blue-500 text-on-accent" : "text-ink-2 hover:text-ink-1"}`}
+          >
+            {label}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 

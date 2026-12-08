@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { Button } from "../../ui/button";
 
 export default function TermsOfServicePage({ handleClose }) {
@@ -12,17 +11,17 @@ export default function TermsOfServicePage({ handleClose }) {
                 </h2>
                 <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     onClick={handleClose}
                     className="cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
                 >
-                    <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+                    <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
             </div>
 
             <div className="w-full max-w-3xl space-y-4 text-gray-700 dark:text-gray-300 midnight:text-gray-200 text-sm leading-relaxed">
                 <p>
-                    Welcome to <strong>Uni CC</strong>. By using this application, you agree to the following Terms of Service.
+                    Welcome to <strong>Margin</strong>. By using this application, you agree to the following Terms of Service.
                     Please read them carefully before using the app.
                 </p>
 
@@ -30,7 +29,7 @@ export default function TermsOfServicePage({ handleClose }) {
                     Purpose
                 </h3>
                 <p>
-                    <strong>Uni CC</strong> is an experimental web application created solely for educational and personal
+                    <strong>Margin</strong> is an experimental web application created solely for educational and personal
                     use. It provides tools to help students view and organize their academic data retrieved from
                     <strong> VTOP</strong> (VIT’s official portal). This app is not an official VIT product and is
                     <strong> not affiliated, endorsed, or maintained by Vellore Institute of Technology (VIT)</strong>
@@ -56,7 +55,7 @@ export default function TermsOfServicePage({ handleClose }) {
                     No Monetization or Commercial Use
                 </h3>
                 <p>
-                    <strong>Uni CC</strong> is a free and non-commercial project. The developer does not earn revenue,
+                    <strong>Margin</strong> is a free and non-commercial project. The developer does not earn revenue,
                     display advertisements, sell data, or monetize the service in any way.
                     The app is provided purely for fun, learning, and experimentation purposes.
                 </p>

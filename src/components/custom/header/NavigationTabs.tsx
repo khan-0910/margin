@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { RefreshCcw, Settings, CalendarCheck2, GraduationCap, Home } from "lucide-react";
+import Wordmark from "@/components/brand/Wordmark";
 import { motion } from "framer-motion";
 import SegmentedTabs from "../../motion/SegmentedTabs";
 import SettingsPage from "./SettingsPage";
@@ -29,8 +29,11 @@ export default function NavigationTabs({
     setTimeout(() => setIsSpinning(false), 600);
   };
 
+  const iconBtn = "h-10 px-3.5 rounded-xl text-sm font-semibold text-ink-2 hover:text-ink-1 hover:bg-surface-1/80 transition-colors duration-150 cursor-pointer";
+
   return (
-    <div className="sticky top-0 z-40 flex items-center gap-2 w-full px-3 py-2.5 border-b border-gray-200/70 dark:border-slate-800 midnight:border-gray-900 bg-white/75 dark:bg-slate-900/75 midnight:bg-black/75 backdrop-blur-xl">
+    <div className="sticky top-0 z-40 w-full bg-background">
+      <div className="mx-auto flex flex-wrap md:flex-nowrap md:h-16 max-w-6xl items-center gap-x-2 gap-y-2 px-3 py-2 md:py-0 md:px-6">
       {showSettingsPage && (
         <SettingsPage
           handleClose={() => setShowSettingsPage(false)}
@@ -57,41 +60,36 @@ export default function NavigationTabs({
           }
         />
       )}
-      <button
-        onClick={() => setShowSettingsPage(true)}
-        aria-label="Settings"
-        className="group shrink-0 h-10 w-10 flex items-center justify-center rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-200/70 dark:text-gray-300 dark:hover:text-white dark:hover:bg-slate-800 midnight:text-gray-300 midnight:hover:bg-gray-900 transition-colors cursor-pointer"
-      >
-        <Settings className="w-5 h-5 transition-transform duration-500 group-hover:rotate-90" />
-      </button>
+      <Wordmark className="shrink-0 mr-auto md:mr-6" />
 
       <SegmentedTabs
         size="lg"
-        className="flex-1 min-w-0"
+        className="order-last w-full md:order-none md:w-[380px]"
         value={activeTab}
         onChange={setActiveTab}
         options={[
-          { value: "attendance", label: <span className="inline-flex items-center gap-1.5"><CalendarCheck2 className="w-4 h-4 hidden sm:block" />Attendance</span> },
-          { value: "exams", label: <span className="inline-flex items-center gap-1.5"><GraduationCap className="w-4 h-4 hidden sm:block" />Exams</span> },
-          { value: "hostel", label: <span className="inline-flex items-center gap-1.5"><Home className="w-4 h-4 hidden sm:block" />Hostel</span> },
+          { value: "home", label: "Today" },
+          { value: "attendance", label: "Attendance" },
+          { value: "exams", label: "Exams" },
+          { value: "hostel", label: "Hostel" },
         ]}
       />
 
-      <motion.button
-        onClick={handleReloadClick}
-        whileTap={{ scale: 0.88 }}
-        aria-label="Refresh data"
-        className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30 hover:bg-blue-500 transition-colors cursor-pointer"
-      >
-        <motion.span
-          animate={isSpinning ? { rotate: 360 } : { rotate: 0 }}
-          transition={isSpinning ? { repeat: Infinity, duration: 0.8, ease: "linear" } : { duration: 0 }}
-          className="block"
+      <div className="flex items-center gap-1 md:ml-auto">
+        <motion.button
+          onClick={handleReloadClick}
+          whileTap={{ scale: 0.97 }}
+          aria-label="Refresh from VTOP"
+          title="Refresh from VTOP"
+          className={iconBtn}
         >
-          <RefreshCcw className="w-4 h-4" />
-        </motion.span>
-      </motion.button>
-
+          <span className={isSpinning ? "opacity-50" : ""}>{isSpinning ? "Refreshing" : "Refresh"}</span>
+        </motion.button>
+        <button onClick={() => setShowSettingsPage(true)} aria-label="Settings" title="Settings" className={iconBtn}>
+          Settings
+        </button>
+      </div>
+      </div>
     </div>
   );
 }

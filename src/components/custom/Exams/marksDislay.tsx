@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
 import AttendanceRing from "../../motion/AttendanceRing";
 import AnimatedNumber from "../../motion/AnimatedNumber";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { API_BASE } from "../Main";
 
 const formatNumber = (num) => {
@@ -71,23 +69,21 @@ export default function MarksDisplay({ data }) {
 
   if (!data || !data.courses || data.courses.length === 0) {
     return (
-      <div className="p-2">
-        <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-          Academic Marks
-        </h1>
-        <Image src="/chepu/chepu_says_sup.png" alt="No Data" width={300} height={300} className="mx-auto" />
+      <div className="px-3 md:px-0 py-16 text-center">
+        <p className="text-sm text-ink-1">No marks yet</p>
+        <p className="mt-1 text-xs text-ink-3">They show up here once faculty post them on VTOP</p>
       </div>
     );
   }
 
   return (
-    <div className="p-2">
-      <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
+    <div>
+      <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
         Academic Marks
       </h1>
 
       {/* Grid for cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-3 md:px-0">
         {data.courses.map((course, idx) => {
           const labCourse =
             course.courseType === "Embedded Theory"
@@ -113,7 +109,7 @@ export default function MarksDisplay({ data }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05, type: "spring", stiffness: 260, damping: 26 }}
-              className="p-4 rounded-2xl border border-gray-200/80 dark:border-slate-700/60 midnight:border-gray-800 bg-white dark:bg-slate-800 midnight:bg-[#0a0a0a] shadow-sm hover:shadow-lg hover:shadow-blue-500/5 transition-shadow cursor-pointer"
+              className="card-soft p-4 cursor-pointer transition-shadow hover:shadow-[0_18px_36px_-12px_rgb(0_0_0/0.45)]"
               onClick={() => toggleCourse(course.slNo)}
             >
               <div className="flex justify-between items-center">
@@ -132,7 +128,7 @@ export default function MarksDisplay({ data }) {
                     percent={((totals.weighted / totals.weightPercent) * 100 || 0)}
                     size={76}
                     stroke={7}
-                    color={((totals.weighted / totals.weightPercent) * 100 || 0) >= 80 ? "#22c55e" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 60 ? "#3b82f6" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 40 ? "#f59e0b" : "#ef4444"}
+                    color={((totals.weighted / totals.weightPercent) * 100 || 0) >= 80 ? "var(--hl-mint-mid)" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 60 ? "var(--hl-sky-mid)" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 40 ? "var(--hl-butter-mid)" : "var(--hl-rose-mid)"}
                     delay={idx * 0.05}
                   >
                     <span className="text-[11px] leading-tight text-center tabular-nums">
@@ -203,7 +199,7 @@ function MakrsModal({ course, labCourse, totals, courseTotal, onClose }) {
   // const dataPoints = stats ? (stats.dataPoints ?? stats.count ?? 0) : 0;
 
   return (
-    <div data-scrollable className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
+    <div data-scrollable className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
       <div className="bg-white dark:bg-slate-800 midnight:bg-black rounded-xl shadow-lg p-6 max-w-3xl w-[95%] relative max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100 midnight:text-gray-100">
           {course.courseCode} – {course.courseTitle}
@@ -405,11 +401,11 @@ function MakrsModal({ course, labCourse, totals, courseTotal, onClose }) {
         )} */}
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           onClick={onClose}
           className="top-2 right-2 absolute cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
         >
-          <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+          <span className="text-sm font-semibold text-ink-2">Close</span>
         </Button>
       </div>
     </div>

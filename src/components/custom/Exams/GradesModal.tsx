@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { RefreshCcw } from "lucide-react";
+
 import NoContentFound from "../NoContentFound";
 
 const normalizeGradesCategory = (rawCategory?: string | null) => {
@@ -32,16 +31,16 @@ export default function GradesModal({ GradesData, onClose, handleFetchGrades, ma
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
       <div className="rounded-2xl shadow-lg w-11/12 max-w-md md:max-w-5xl max-h-[90vh] overflow-y-auto relative bg-white dark:bg-slate-800 midnight:bg-black midnight:border midnight:border-gray-800">
         <GradesDisplay data={GradesData} handleFetchGrades={handleFetchGrades} marksData={marksData} attendance={attendance} />
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           onClick={onClose}
           className="top-4 right-4 absolute cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
         >
-          <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+          <span className="text-sm font-semibold text-ink-2">Close</span>
         </Button>
       </div>
     </div>
@@ -54,8 +53,8 @@ function GradesDisplay({ data, handleFetchGrades, marksData, attendance }) {
       <div>
         <p className="text-center text-gray-600 dark:text-gray-300 midnight:text-gray-200">
           No Grades Data Available.{" "}
-          <button onClick={handleFetchGrades} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-            <RefreshCcw className={`w-4 h-4`} />
+          <button onClick={handleFetchGrades} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+            <span className="text-sm font-semibold">Refresh</span>
           </button>
         </p>
         <NoContentFound />
@@ -141,8 +140,8 @@ function GradesDisplay({ data, handleFetchGrades, marksData, attendance }) {
     <div>
       <Card className="bg-white dark:bg-slate-800 midnight:bg-black border-0">
         <CardHeader>
-          <CardTitle className="text-lg font-bold text-gray-900 dark:text-gray-100 midnight:text-gray-100">Grade Distribution <button onClick={handleFetchGrades} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-            <RefreshCcw className={`w-4 h-4`} />
+          <CardTitle className="text-lg font-bold text-gray-900 dark:text-gray-100 midnight:text-gray-100">Grade Distribution <button onClick={handleFetchGrades} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+            <span className="text-sm font-semibold">Refresh</span>
           </button></CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-4 md:grid-cols-8 gap-2 text-center text-sm">

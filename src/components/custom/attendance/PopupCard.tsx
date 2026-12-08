@@ -3,10 +3,8 @@
 import { useEffect, useState, useMemo } from "react";
 import AttendanceTrend from "../../motion/AttendanceTrend";
 import AttendanceRing from "../../motion/AttendanceRing";
-import { Building2, Clock, ChevronDown, ChevronUp } from "lucide-react"
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar"
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
 import "react-circular-progressbar/dist/styles.css"
 
 type CalendarEvent = {
@@ -95,24 +93,24 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
     const toggleDropdown = (key) => setOpenDropdown(openDropdown === key ? null : key);
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
-            <div data-lenis-prevent className="bg-gray-50 dark:bg-slate-800 midnight:bg-[#070707] border border-gray-200 dark:border-slate-700/60 midnight:border-gray-800 rounded-3xl shadow-2xl p-5 w-[92%] max-w-md relative max-h-[90vh] overflow-hidden flex flex-col overflow-y-auto">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+            <div data-lenis-prevent className="bg-background border border-line rounded-[20px] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.5)] p-5 pt-12 w-[92%] max-w-md relative max-h-[90vh] overflow-hidden flex flex-col overflow-y-auto">
                 <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     onClick={() => setExpandedIdx(null)}
                     className="top-2 right-2 absolute cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
                 >
-                    <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+                    <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
 
                 <div
-                    className="rounded-xl mb-4 transition-all duration-300"
+                    className="rounded-xl mb-4 transition-colors duration-300"
                 >
                     <div className="flex justify-between items-start gap-4">
                         <div className="flex flex-col gap-2 flex-grow">
                             <div className="p-0">
-                                <div className="font-display text-lg font-semibold pr-8 text-gray-800 dark:text-gray-100 midnight:text-gray-100">
+                                <div className="text-[19px] leading-7 font-medium pr-8 text-gray-800 dark:text-gray-100 midnight:text-gray-100">
                                     {a.courseTitle}
                                 </div>
                                 <p className="text-sm text-gray-500 dark:text-gray-400 midnight:text-gray-400">
@@ -122,11 +120,9 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
 
                             <div className="p-0 text-sm text-gray-600 dark:text-gray-300 midnight:text-gray-300 space-y-1">
                                 <div className="flex items-center gap-2">
-                                    <Building2 size={16} className="text-gray-500 dark:text-gray-400" />
                                     <span>{a.slotVenue}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Clock size={16} className="text-gray-500 dark:text-gray-400" />
                                     <span>{a.time}</span>
                                 </div>
                                 <p><strong>Faculty:</strong> {a.faculty}</p>
@@ -145,8 +141,8 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                             <AttendanceRing
                                 percent={Number(a.attendancePercentage) || 0}
                                 label={!decimalValues ? a.attendancePercentage : (a.totalClasses ? (a.attendedClasses / a.totalClasses * 100).toFixed(1) : 0)}
-                                size={88}
-                                stroke={8}
+                                size={64}
+                                stroke={5}
                             />
                             <p className="text-center text-xs font-semibold mt-1 text-gray-700 dark:text-gray-300 midnight:text-gray-300">
                                 Attendance
@@ -208,7 +204,7 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                                 Array.isArray(data) && data.length > 0 ? (
                                     <div
                                         key={key}
-                                        className="w-full rounded-lg overflow-hidden transition-all duration-200"
+                                        className="w-full rounded-lg overflow-hidden transition-colors duration-200"
                                     >
                                         <button
                                             onClick={() => toggleDropdown(key)}
@@ -218,11 +214,11 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                                                 transition-colors"
                                         >
                                             <span>{label}: <strong>{data.length}</strong></span>
-                                            {openDropdown === key ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                                            <span className="text-xs font-semibold text-ink-3">{openDropdown === key ? "Hide" : "Show"}</span>
                                         </button>
 
                                         <div
-                                            className={`transition-all duration-300 ease-in-out ${openDropdown === key ? "opacity-100" : "max-h-0 opacity-0"
+                                            className={`transition-colors duration-300 ease-in-out ${openDropdown === key ? "opacity-100" : "max-h-0 opacity-0"
                                                 } overflow-hidden`}
                                         >
                                             <div className="px-3 pb-2 bg-gray-50 dark:bg-slate-800 midnight:bg-black rounded-b-lg">
@@ -385,7 +381,7 @@ function UpcomingClassesList({ classes, attendedClasses = 0, totalClasses = 0, i
     if (!classes || classes.length === 0) {
         return (
             <p className="text-gray-500 dark:text-gray-400 midnight:text-gray-500 text-xs text-center">
-                No upcoming classes 🎉
+                No classes left this semester
             </p>
         );
     }
@@ -489,7 +485,7 @@ function UpcomingClassesList({ classes, attendedClasses = 0, totalClasses = 0, i
                             className={`flex flex-col items-center justify-center 
                           rounded-lg border p-2 shadow-sm 
                           cursor-pointer select-none transform-gpu
-                          transition-all duration-200 ease-in-out
+                          transition-colors duration-200 ease-in-out
                           ${isSkipped
                                     ? "bg-red-100 dark:bg-red-900/40 midnight:bg-red-950 ..."
                                     : isIgnored

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCcw, CheckCircle, AlertCircle, Clock } from "lucide-react";
+
 
 export default function vitolDisplay({ vitolData, handleFetchVitol, setVitolData }) {
     if (!vitolData || vitolData.length === 0) {
@@ -7,8 +7,8 @@ export default function vitolDisplay({ vitolData, handleFetchVitol, setVitolData
             <div className="text-xl mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
                 <h1 className="font-bold">
                     Vitol/LMS Data
-                    <button onClick={() => handleFetchVitol()} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                        <RefreshCcw className={`w-4 h-4`} />
+                    <button onClick={() => handleFetchVitol()} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+                        <span className="text-sm font-semibold">Refresh</span>
                     </button>
                 </h1>
                 <h3 className="font-normal text-base p-2">
@@ -24,17 +24,17 @@ export default function vitolDisplay({ vitolData, handleFetchVitol, setVitolData
 
     return (
         <div className="mt-6 p-4">
-            <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
+            <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
                 Vitol Upcoming Exams / Assignments
                 <button
                     onClick={() => handleFetchVitol()}
-                    className="ml-3 inline-flex items-center px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+                    className="ml-3 inline-flex items-center px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-on-accent font-semibold transition"
                 >
-                    <RefreshCcw size={16} />
+                    <span className="text-sm font-semibold">Refresh</span>
                 </button>
             </h1>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-3 md:px-0">
                 {sortedData.map((item, idx) => {
                     const isOverdue = !item.done && new Date(item.due) < new Date();
                     const [SemCode, courseName, assignmentName] = item.name.split("/");
@@ -53,11 +53,11 @@ export default function vitolDisplay({ vitolData, handleFetchVitol, setVitolData
                                     </h2>
 
                                     {item.done ? (
-                                        <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-green-500" />
                                     ) : isOverdue ? (
-                                        <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+                                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-red-500" />
                                     ) : (
-                                        <Clock className="w-5 h-5 text-yellow-500 flex-shrink-0" />
+                                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-yellow-500" />
                                     )}
                                 </div>
                                 <p className="mt-2 text-sm text-gray-700 dark:text-gray-300 midnight:text-gray-300">
@@ -119,7 +119,7 @@ export function VitolUserPassForm({ handleFetchVitol }) {
                     <select
                         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900
                             dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
-                            midnight:bg-[#0f172a] midnight:text-gray-100
+                            midnight:bg-surface-1 midnight:text-gray-100
                             focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                         value={vitolSite}
                         onChange={(e) => setVitolSite(e.target.value)}
@@ -138,7 +138,7 @@ export function VitolUserPassForm({ handleFetchVitol }) {
                     <input
                         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                         dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
-                        midnight:bg-[#0f172a] midnight:text-gray-100
+                        midnight:bg-surface-1 midnight:text-gray-100
                         focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                         placeholder="Enter Vitol username"
                         value={username}
@@ -156,7 +156,7 @@ export function VitolUserPassForm({ handleFetchVitol }) {
                         type="password"
                         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                         dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
-                        midnight:bg-[#0f172a] midnight:text-gray-100
+                        midnight:bg-surface-1 midnight:text-gray-100
                         focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                         placeholder="Enter Vitol password"
                         value={password}
@@ -166,7 +166,7 @@ export function VitolUserPassForm({ handleFetchVitol }) {
 
                 <button
                     type="submit"
-                    className="px-6 py-2 rounded-md font-medium text-white bg-blue-600 hover:bg-blue-700 
+                    className="px-6 py-2 rounded-md font-medium text-on-accent font-semibold bg-blue-600 hover:bg-blue-700 
                         dark:bg-blue-500 dark:hover:bg-blue-600
                         midnight:bg-blue-500 midnight:hover:bg-blue-600
                         transition-colors duration-150"

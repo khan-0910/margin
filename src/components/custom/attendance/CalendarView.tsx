@@ -1,8 +1,9 @@
 "use client";
+import SegmentedTabs from "../../motion/SegmentedTabs";
 import React, { useMemo, useState, useEffect } from "react";
 import { eachDayOfInterval, endOfMonth, getDay } from "date-fns";
 import NoContentFound from "../NoContentFound";
-import { RefreshCcw } from "lucide-react";
+
 
 const CALENDAR_TYPES = {
     ALL: "General Semester",
@@ -122,9 +123,9 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
     if(calendars.every(calendar => calendar.days.length === 0)) {
         return (
             <div className="flex flex-col items-center justify-center h-full">
-                <h1 className="text-lg font-semibold mb-3 text-center text-gray-800 dark:text-gray-100 midnight:text-gray-100">
-                    Academic Calendar ({CALENDAR_TYPES[calendarType || "ALL"]}) <button onClick={() => handleCalendarFetch(calendarType || "ALL")} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                        <RefreshCcw className={`w-4 h-4`} />
+                <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
+                    Academic Calendar ({CALENDAR_TYPES[calendarType || "ALL"]}) <button onClick={() => handleCalendarFetch(calendarType || "ALL")} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+                        <span className="text-sm font-semibold">Refresh</span>
                     </button>
                 </h1>
                 Calendar Not Found for the selected type.
@@ -134,37 +135,31 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
 
     return (
         <div className="flex flex-col gap-4">
-            <h1 className="text-lg font-semibold mb-3 text-center text-gray-800 dark:text-gray-100 midnight:text-gray-100">
-                Academic Calendar ({CALENDAR_TYPES[calendarType || "ALL"]}) <button onClick={() => handleCalendarFetch(calendarType || "ALL")} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                    <RefreshCcw className={`w-4 h-4`} />
+            <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
+                Academic Calendar ({CALENDAR_TYPES[calendarType || "ALL"]}) <button onClick={() => handleCalendarFetch(calendarType || "ALL")} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+                    <span className="text-sm font-semibold">Refresh</span>
                 </button>
             </h1>
-            <div className="flex gap-2 mb-3 justify-center flex-wrap">
-                {safeCalendars.map((calendar, idx) => (
-                    <button
-                        key={calendar.id}
-                        onClick={() => setActiveIdx(idx)}
-                        className={`px-4 py-2 rounded-md text-sm md:text-base font-medium transition-colors duration-150 ${idx === activeIdx
-                            ? "bg-blue-600 text-white dark:bg-blue-700 midnight:bg-blue-800"
-                            : "bg-gray-200 text-gray-700 hover:bg-blue-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 midnight:bg-black midnight:text-gray-200 midnight:hover:bg-gray-800 midnight:outline midnight:outline-1 midnight:outline-gray-800"
-                            }`}
-                    >
-                        {calendar.month ?? "Month"} {calendar.year ?? ""}
-                    </button>
-                ))}
+            <div data-scrollable className="no-scrollbar mb-4 overflow-x-auto px-3 md:px-0">
+                <SegmentedTabs
+                    size="sm"
+                    className="w-max"
+                    value={String(activeIdx)}
+                    onChange={(v) => setActiveIdx(Number(v))}
+                    options={safeCalendars.map((c, idx) => ({
+                        value: String(idx),
+                        label: <span className="capitalize">{`${(c.month ?? "Month").toLowerCase()} ${c.year ?? ""}`}</span>,
+                    }))}
+                />
             </div>
 
             <div data-scrollable key={activeIdx} className="w-full">
-                <h2 className="text-2xl font-semibold mb-4 text-center text-gray-800 dark:text-gray-100 midnight:text-gray-200">
-                    {activeCalendar.month ?? monthStart.toLocaleString(undefined, { month: "long" })}
-                </h2>
-
-                <div className="overflow-x-auto">
+                <div className="card-soft mx-3 md:mx-0 overflow-x-auto">
                     <div className="w-full min-w-[950px] grid grid-cols-7 text-center border-collapse">
                         {weekdays.map((day) => (
                             <div
                                 key={day}
-                                className="font-semibold py-2 border-b text-gray-700 dark:text-gray-200 midnight:text-gray-100 bg-gray-100 dark:bg-gray-800 midnight:bg-gray-900"
+                                className="py-3 text-xs font-semibold text-ink-3 border-b border-line"
                             >
                                 {day}
                             </div>
@@ -202,33 +197,33 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
 
                             const bgClass =
                                 dayType === "holiday"
-                                    ? "bg-red-50 dark:bg-red-900/30 midnight:bg-red-900/30"
+                                    ? "bg-rose/30"
                                     : dayType === "instructional"
-                                        ? "bg-green-50 dark:bg-green-900/30 midnight:bg-green-900/30"
+                                        ? "bg-transparent"
                                         : dayType === "semiholiday"
-                                            ? "bg-yellow-50 dark:bg-yellow-900/30 midnight:bg-yellow-900/30"
-                                            : "bg-gray-50 dark:bg-gray-900/30 midnight:bg-gray-900/30";
+                                            ? "bg-butter/30"
+                                            : "bg-transparent";
 
                             return (
                                 <div
                                     key={date}
-                                    className={`relative flex flex-col items-start justify-start p-3 h-42 shadow-sm
+                                    className={`relative flex flex-col items-start justify-start p-3 h-42 border-b border-r border-line
                                         ${bgClass}
-                                        ${isToday ? "ring-2 ring-blue-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900 midnight:ring-offset-black" : ""}
+                                        ${isToday ? "ring-2 ring-inset ring-blue-500" : ""}
                                 `}
                                 >
                                     <div className="w-full flex items-center justify-between">
-                                        <div className="text-lg font-bold text-left text-gray-800 dark:text-gray-100 midnight:text-gray-200">
+                                        <div className="text-lg font-bold text-left text-ink-1 tabular-nums">
                                             {date}
                                         </div>
                                         <div
-                                            className={`text-xs font-semibold px-2 py-0.5 rounded ${dayType === "holiday"
-                                                ? "bg-red-200 text-red-800 dark:bg-red-800 dark:text-red-100 midnight:bg-red-900 midnight:text-red-200"
+                                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${dayType === "holiday"
+                                                ? "bg-rose text-rose-ink"
                                                 : dayType === "instructional"
-                                                    ? "bg-green-200 text-green-800 dark:bg-green-800 dark:text-green-100 midnight:bg-green-900 midnight:text-green-200"
+                                                    ? "bg-mint text-mint-ink"
                                                     : dayType === "semiholiday"
-                                                        ? "bg-yellow-200 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-100 midnight:bg-yellow-900 midnight:text-yellow-200"
-                                                        : "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100 midnight:bg-gray-800 midnight:text-gray-200"
+                                                        ? "bg-butter text-butter-ink"
+                                                        : "bg-surface-2 text-ink-2"
                                                 }`}
                                         >
                                             {dayType === "holiday"
@@ -236,7 +231,7 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
                                                 : dayType === "instructional"
                                                     ? "Working"
                                                     : dayType === "semiholiday"
-                                                        ? "On Campus"
+                                                        ? "On campus"
                                                         : "Other"}
                                         </div>
                                     </div>
@@ -244,18 +239,18 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
                                     <div className="mt-2 w-full text-left overflow-y-auto max-h-32">
                                         {events.length > 0 && (
                                             <ul className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300 midnight:text-gray-200">
-                                                {events.slice(1).map((e, i) => {
+                                                {events.slice(1).flatMap((e, i) => {
                                                     const tagClass = isHolidayEvent(e)
-                                                        ? "bg-red-100 text-red-800 border-red-200 dark:bg-red-800/40 dark:text-red-200 midnight:bg-red-950/40 midnight:text-red-300"
+                                                        ? "bg-rose text-rose-ink"
                                                         : isInstructionalEvent(e)
-                                                            ? "bg-green-100 text-green-800 border-green-200 dark:bg-green-800/40 dark:text-green-200 midnight:bg-green-950/40 midnight:text-green-300"
-                                                            : "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-800/40 dark:text-yellow-200 midnight:bg-yellow-950/40 midnight:text-yellow-300";
+                                                            ? "bg-surface-2 text-ink-2"
+                                                            : "bg-butter text-butter-ink";
                                                     const label = e.category && e.category !== "General" ? e.category : e.text;
                                                     const parts = String(label).split("/").map(p => p.trim()).filter(Boolean);
                                                     return parts.map((p, j) => (
                                                         <li
                                                             key={`${i}-${j}`}
-                                                            className={`inline-block px-2 py-1 rounded border ${tagClass} mr-1 mb-1`}
+                                                            className={`inline-block px-2 py-1 rounded-md font-medium ${tagClass} mr-1 mb-1`}
                                                             title={e.text}
                                                         >
                                                             {p.replace(/^\(|\)$/g, "")}

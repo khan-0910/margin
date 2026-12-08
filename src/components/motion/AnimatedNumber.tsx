@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 export default function AnimatedNumber({
   value,
   decimals,
-  duration = 0.9,
+  duration = 0.6,
   suffix = "",
 }: {
   value: number | string | null | undefined;
@@ -32,7 +32,7 @@ export default function AnimatedNumber({
     if (reduce || current.current === num) { set(num); return; }
     const controls = animate(current.current, num, {
       duration,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.22, 1, 0.36, 1],
       onUpdate: set,
       onComplete: () => set(num),
     });

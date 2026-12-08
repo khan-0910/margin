@@ -1,17 +1,19 @@
 "use client";
+import { asset } from "@/lib/basePath";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Coffee, Sandwich, Soup, UtensilsCrossed } from "lucide-react";
 import SegmentedTabs from "../../motion/SegmentedTabs";
 
+const fmt = (h: number) => `${Math.floor(h) > 12 ? Math.floor(h) - 12 : Math.floor(h)}:${h % 1 ? "30" : "00"}`;
+
 const MEALS = [
-  { key: "Breakfast", label: "Breakfast", icon: Coffee, tint: "#f59e0b", from: 7, to: 9.5 },
-  { key: "Lunch", label: "Lunch", icon: Soup, tint: "#22c55e", from: 12, to: 14.5 },
-  { key: "Snacks", label: "Snacks", icon: Sandwich, tint: "#ec4899", from: 16.5, to: 18 },
-  { key: "Dinner", label: "Dinner", icon: UtensilsCrossed, tint: "#6366f1", from: 19, to: 21.5 },
+  { key: "Breakfast", label: "Breakfast", from: 7, to: 9.5 },
+  { key: "Lunch", label: "Lunch", from: 12, to: 14.5 },
+  { key: "Snacks", label: "Snacks", from: 16.5, to: 18 },
+  { key: "Dinner", label: "Dinner", from: 19, to: 21.5 },
 ] as const;
-import { RefreshCcw } from "lucide-react";
+
 
 const messLinks = {
   Male: {
@@ -47,10 +49,10 @@ const shortToFullDay = Object.fromEntries(
 export default function MessDisplay({ hostelData, handleHostelDetailsFetch }) {
   if (!hostelData.hostelInfo?.isHosteller) {
     return (
-      <p className="text-center text-gray-600 dark:text-gray-400 midnight:text-gray-400">
+      <p className="py-12 text-center text-sm text-ink-3">
         You are not a hosteller. / Reload Data{" "}
-        <button onClick={handleHostelDetailsFetch} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-          <RefreshCcw className={`w-4 h-4`} />
+        <button onClick={handleHostelDetailsFetch} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+          <span className="text-sm font-semibold">Refresh</span>
         </button>
       </p>
     )
@@ -85,7 +87,7 @@ export default function MessDisplay({ hostelData, handleHostelDetailsFetch }) {
 
   async function fetchMenuWithCache(gender, type, setMenu) {
     const fileName = `VITC-${gender[0].toUpperCase()}-${type[0].toUpperCase()}.json`;
-    const localUrl = `/mess/${fileName}`;
+    const localUrl = asset(`/mess/${fileName}`);
     const remoteUrl = messLinks[gender][type];
 
     try {
@@ -128,58 +130,42 @@ export default function MessDisplay({ hostelData, handleHostelDetailsFetch }) {
 
   return (
     <div>
-      <h1 className="text-xl font-bold mb-2 text-center dark:text-white midnight:text-white">
-        Mess Menu
-      </h1>
-      <h2 className="text-md font-bold mb-2 text-center text-gray-700 dark:text-gray-300 midnight:text-gray-300">
-        ( Data taken from{" "}
-        <a
-          href="http://kaffeine.tech/unmessify"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline text-blue-600 dark:text-blue-400 midnight:text-blue-400"
-        >
-          Unmessify
-        </a>{" "}
-        )
-      </h2>
-
-      <div className="flex flex-wrap gap-4 justify-center mb-6">
-        <select
-          value={gender}
-          onChange={(e) => setGender(e.target.value)}
-          className="border rounded-lg p-2 shadow-sm hover:cursor-pointer bg-white dark:bg-slate-700 midnight:bg-black text-gray-900 dark:text-gray-100 midnight:text-gray-100"
-        >
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
-        </select>
-
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          className="border rounded-lg p-2 shadow-sm hover:cursor-pointer bg-white dark:bg-slate-700 midnight:bg-black text-gray-900 dark:text-gray-100 midnight:text-gray-100"
-        >
-          <option value="Veg">Veg</option>
-          <option value="Non Veg">Non Veg</option>
-          <option value="Special">Special</option>
-        </select>
+      <div className="flex flex-wrap items-end justify-between gap-3 px-3 md:px-0">
+        <div>
+          <h2 className="text-2xl text-ink-1">Mess menu</h2>
+          <p className="mt-1 text-xs text-ink-3">
+            From{" "}
+            <a href="http://kaffeine.tech/unmessify" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink-1">
+              Unmessify
+            </a>
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <select aria-label="Mess" value={gender} onChange={(e) => setGender(e.target.value)} className="h-9 rounded-[10px] border border-line bg-surface-1 px-3 text-sm text-ink-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+            <option value="Male">Men's mess</option>
+            <option value="Female">Women's mess</option>
+          </select>
+          <select aria-label="Menu type" value={type} onChange={(e) => setType(e.target.value)} className="h-9 rounded-[10px] border border-line bg-surface-1 px-3 text-sm text-ink-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+            <option value="Veg">Veg</option>
+            <option value="Non Veg">Non-veg</option>
+            <option value="Special">Special</option>
+          </select>
+        </div>
       </div>
 
-      <div className="flex justify-center mb-4 px-2">
+      <div data-scrollable className="no-scrollbar mt-5 flex overflow-x-auto px-3 md:px-0">
         <SegmentedTabs
           size="sm"
-          className="max-w-full overflow-x-auto no-scrollbar"
+          className="w-max"
           value={activeDay}
           onChange={setActiveDay}
-          options={shortDays.map((short) => ({ value: shortToFullDay[short], label: short }))}
+          options={shortDays.map((short) => ({ value: shortToFullDay[short], label: short.charAt(0) + short.slice(1).toLowerCase() }))}
         />
       </div>
 
       {todayMenu ? (
-        <div className="px-3 pb-6">
-          <h2 className="text-2xl font-bold mb-5 text-center dark:text-white midnight:text-white">
-            {todayMenu.Day}
-          </h2>
+        <div className="px-3 md:px-0 pb-6">
+          <p className="mb-3 mt-6 text-sm text-ink-2">{todayMenu.Day}</p>
 
           <motion.div
             key={`${activeDay}-${gender}-${type}`}
@@ -193,31 +179,24 @@ export default function MessDisplay({ hostelData, handleHostelDetailsFetch }) {
               return (
                 <motion.div
                   key={m.key}
-                  variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 260, damping: 24 } } }}
-                  className={`relative p-4 rounded-2xl border bg-white dark:bg-slate-800 midnight:bg-[#0a0a0a] text-gray-800 dark:text-gray-200 midnight:text-gray-200 transition-shadow
-                    ${isNow ? "border-amber-400/70 shadow-[0_0_30px_-8px_rgba(251,191,36,0.55)]" : "border-gray-200/80 dark:border-slate-700/60 midnight:border-gray-800"}`}
+                  variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } } }}
+                  className={`card-soft relative p-5 text-ink-1 ${isNow ? "ring-2 ring-blue-500" : ""}`}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-display text-base font-semibold flex items-center gap-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: `${m.tint}22`, color: m.tint }}>
-                        <m.icon className="h-4 w-4" />
-                      </span>
-                      {m.label}
-                    </h3>
+                  <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{fmt(m.from)} – {fmt(m.to)}</p>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <h3 className="text-[18px] font-bold tracking-[-0.01em] text-ink-1">{m.label}</h3>
                     {isNow && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-500">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" /> Now
-                      </span>
+                      <span className="rounded-full bg-blue-500 px-2.5 py-1 text-xs font-bold text-on-accent">Serving now</span>
                     )}
                   </div>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-gray-300 midnight:text-gray-300">{todayMenu[m.key]}</p>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-6 text-ink-2">{todayMenu[m.key]}</p>
                 </motion.div>
               );
             })}
           </motion.div>
         </div>
       ) : (
-        <p className="text-center text-gray-600 dark:text-gray-300 midnight:text-gray-300">
+        <p className="py-12 text-center text-sm text-ink-3">
           No menu found for {activeDay}.
         </p>
       )}

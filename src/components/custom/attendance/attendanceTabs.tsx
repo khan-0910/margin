@@ -3,19 +3,18 @@ import CourseCard from "./courseCard";
 import { motion } from "framer-motion";
 import SegmentedTabs from "../../motion/SegmentedTabs";
 import { analyzeAllCalendars } from "@/lib/analyzeCalendar";
+import { dayOrderMap, timetableDay } from "@/lib/home";
 import PopupCard from "./PopupCard";
 import config from '../../../../config.json';
 import NoContentFound from "../NoContentFound";
 import OverallAttendancePredictor from "./overallAttendancePredictor";
 import { Button } from "@/components/ui/button";
-import { X, BadgeQuestionMark, Calendar, FingerprintIcon } from "lucide-react";
 import TimetableGrid from "./TimetableGrid";
 import type { BioMetricItem } from "../../../types/data/attendance";
 
 export default function AttendanceTabs({ data, activeDay, setActiveDay, calendars, decimalValues }) {
   const days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   const [expandedIdx, setExpandedIdx] = useState(null);
-  const [showPredictor, setShowPredictor] = useState(false);
   const [showTimetable, setShowTimetable] = useState(false);
   const [showBiometric, setShowBiometric] = useState(false);
   const slotMap = config.slotMap;
@@ -125,6 +124,7 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
     (m) => m.month === todayMonth && m.year === today.getFullYear()
   );
 
+  const runsToday = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][timetableDay(today, dayOrderMap(results))];
   let isHoliday = false;
   if (monthData) {
     const todayInfo = monthData.days.find((d) => d.date === todayDate);
@@ -160,41 +160,50 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
 
   if (daysWithClasses.length === 0) return <NoContentFound />;
 
+  const quietBtn = "inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface-1 px-3 text-sm text-ink-1 transition-colors duration-150 hover:bg-surface-2 cursor-pointer";
+
   return (
     <div className="grid gap-4">
-      <h1 className="flex items-center justify-center gap-3 text-xl font-bold mt-2 mb-1 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-        <button onClick={() => setShowTimetable(true)} className="p-2.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
-          <Calendar className={`w-4 h-4`} />
-        </button>
-        {" "} Weekly Attendance {" "}
-        <button onClick={() => setShowPredictor(true)} className="p-2.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
-          <BadgeQuestionMark className={`w-4 h-4`} />
-        </button>
-      </h1>
+      <div className="mt-4">
+        <OverallAttendancePredictor
+          attendanceData={data.attendance}
+          analyzeCalendars={results}
+          dayCardsMap={dayCardsMap}
+          impDates={impDates}
+        />
+      </div>
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-3 px-3 md:px-0">
+        <h2 className="text-2xl text-ink-1">This week</h2>
+        <div className="flex gap-2">
+          <button onClick={() => setShowTimetable(true)} className={quietBtn}>
+            Timetable
+          </button>
+        </div>
+      </div>
 
-      <div className="flex justify-center mb-2 px-2" data-scrollable>
+      <div className="flex px-3 md:px-0" data-scrollable>
         <SegmentedTabs
           size="sm"
           className="max-w-full overflow-x-auto"
           value={activeDay}
           onChange={setActiveDay}
-          options={daysWithClasses.map((d) => ({ value: d, label: d }))}
+          options={daysWithClasses.map((d) => ({ value: d, label: d.charAt(0) + d.slice(1).toLowerCase() }))}
         />
       </div>
 
       <motion.div
         key={activeDay}
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 p-2"
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 px-3 md:px-0"
         initial="hidden"
         animate="show"
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}
       >
         {dayCardsMap[activeDay]?.map((a, idx) => (
           <motion.div
             key={idx}
             variants={{
-              hidden: { opacity: 0, y: 28, scale: 0.96 },
-              show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 240, damping: 24 } },
+              hidden: { opacity: 0, y: 8 },
+              show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
             }}
           >
             <CourseCard
@@ -203,6 +212,7 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
               activeDay={activeDay}
               isHoliday={isHoliday}
               decimalValues={decimalValues}
+              runsToday={runsToday}
             />
             {expandedIdx === idx && (
               <PopupCard
@@ -217,47 +227,25 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
           </motion.div>
         ))}
       </motion.div>
-      <div className="flex justify-center mb-4">
+      <div className="flex px-3 md:px-0 pb-4">
         <button
           onClick={() => setShowBiometric(true)}
-          className="w-80 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+          className={quietBtn}
         >
-          <FingerprintIcon className="w-4 h-4 shrink-0" />
-          <span>Show Biometric Data</span>
+          <span>Biometric log, last 7 days</span>
         </button>
       </div>
 
-      {showPredictor && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-center items-center">
-          <div className="relative w-[95%] max-w-4xl max-h-[95vh] overflow-y-auto bg-gray-100 dark:bg-slate-800 midnight:bg-black rounded-2xl shadow-2xl p-5">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowPredictor(false)}
-              className="absolute top-3 right-3 hover:bg-gray-200 dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
-            >
-              <X size={22} className="text-gray-700 dark:text-gray-200 midnight:text-gray-200" />
-            </Button>
-
-            <OverallAttendancePredictor
-              attendanceData={data.attendance}
-              analyzeCalendars={results}
-              dayCardsMap={dayCardsMap}
-              impDates={impDates}
-            />
-          </div>
-        </div>
-      )}
       {showTimetable && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-center items-center">
-          <div className="relative w-[95%] max-h-[95vh] overflow-y-auto bg-gray-100 dark:bg-slate-800 midnight:bg-black rounded-2xl shadow-2xl p-5">
+        <div className="fixed inset-0 z-50 bg-black/40 flex justify-center items-center">
+          <div className="relative w-[95%] max-h-[95vh] overflow-y-auto bg-background border border-line rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.08)] p-5">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setShowTimetable(false)}
               className="absolute top-3 right-3 hover:bg-gray-200 dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
             >
-              <X size={22} className="text-gray-700 dark:text-gray-200 midnight:text-gray-200" />
+              <span className="text-sm font-semibold text-ink-2">Close</span>
             </Button>
 
             <TimetableGrid attendance={data.attendance} />
@@ -265,15 +253,15 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
         </div>
       )}
       {showBiometric && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-center items-center">
-          <div className="relative w-[95%] max-h-[95vh] overflow-y-auto bg-gray-100 dark:bg-slate-800 midnight:bg-black rounded-2xl shadow-2xl p-5">
+        <div className="fixed inset-0 z-50 bg-black/40 flex justify-center items-center">
+          <div className="relative w-[95%] max-h-[95vh] overflow-y-auto bg-background border border-line rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.08)] p-5">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setShowBiometric(false)}
               className="absolute top-3 right-3 hover:bg-gray-200 dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
             >
-              <X size={22} className="text-gray-700 dark:text-gray-200 midnight:text-gray-200" />
+              <span className="text-sm font-semibold text-ink-2">Close</span>
             </Button>
 
             <BiometricData biometricData={data.BioMetricData} />

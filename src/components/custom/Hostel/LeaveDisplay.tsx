@@ -1,17 +1,17 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCcw } from "lucide-react";
+
 
 export default function LeaveDisplay({ leaveData, handleHostelDetailsFetch }) {
     const [showHistory, setShowHistory] = useState(false);
 
     if (!leaveData || leaveData.length === 0) {
         return (
-            <p className="text-center text-gray-600 dark:text-gray-400 midnight:text-gray-400">
+            <p className="py-12 text-center text-sm text-ink-3">
                 No leave history available{" "}
-                <button onClick={handleHostelDetailsFetch} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                    <RefreshCcw className={`w-4 h-4`} />
+                <button onClick={handleHostelDetailsFetch} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+                    <span className="text-sm font-semibold">Refresh</span>
                 </button>
             </p>
         )
@@ -61,15 +61,15 @@ export default function LeaveDisplay({ leaveData, handleHostelDetailsFetch }) {
 
     return (
         <div>
-            <h1 className="text-xl font-bold mb-2 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-                Leave Details <button onClick={handleHostelDetailsFetch} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                    <RefreshCcw className={`w-4 h-4`} />
+            <h1 className="mb-2 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
+                Leave <button onClick={handleHostelDetailsFetch} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+                    <span className="text-sm font-semibold">Refresh</span>
                 </button>
             </h1>
 
             {activeLeave ? (
-                <div className="max-w-xl mx-auto mb-4 border border-gray-300 dark:border-gray-700 midnight:border-gray-700 rounded-2xl p-4 bg-white dark:bg-slate-800 midnight:bg-black text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-                    <h2 className="text-lg font-semibold text-center mb-3">
+                <div className="card-soft mx-3 md:mx-0 mb-4 max-w-xl p-5 text-ink-1">
+                    <h2 className="text-lg font-bold mb-3">
                         Active Leave
                     </h2>
                     <div className="grid grid-cols-2 gap-2 text-sm">
@@ -97,7 +97,7 @@ export default function LeaveDisplay({ leaveData, handleHostelDetailsFetch }) {
                     </p>
                 </div>
             ) : (
-                <p className="text-center text-gray-600 dark:text-gray-400 midnight:text-gray-400 mb-4">
+                <p className="py-12 text-center text-sm text-ink-3 mb-4">
                     No active leave currently.
                 </p>
             )}
@@ -106,7 +106,7 @@ export default function LeaveDisplay({ leaveData, handleHostelDetailsFetch }) {
                 <div className="text-center">
                     <button
                         onClick={() => setShowHistory((prev) => !prev)}
-                        className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                        className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors"
                     >
                         {showHistory ? "Hide Leave History" : "Show Leave History"}
                     </button>

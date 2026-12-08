@@ -1,6 +1,6 @@
 "use client";
 import NavigationTabs from "./header/NavigationTabs";
-import StatsCards from "./statCards";
+import BentoHome from "./BentoHome";
 import ODHoursModal from "./ODHoursModal";
 import GradesModal from "./Exams/GradesModal";
 import AttendanceTabs from "./attendance/attendanceTabs";
@@ -19,20 +19,19 @@ import AllGradesDisplay from "./Exams/AllGradesDisplay";
 import { API_BASE } from "./Main";
 import MarksSubTab from "./Exams/MarksSubTab";
 import ScheduleSubTab from "./Exams/ScheduleSubTab";
-import Chepu from "./chepu";
 import { AnimatePresence, motion } from "framer-motion";
 import AttendanceOverview from "../motion/AttendanceOverview";
 
-const TAB_ORDER = ["attendance", "exams", "hostel"];
+const TAB_ORDER = ["home", "attendance", "exams", "hostel"];
 const pageVariants = {
-  enter: (d: number) => ({ opacity: 0, x: d * 40 }),
+  enter: (d: number) => ({ opacity: 0, x: d * 8 }),
   center: { opacity: 1, x: 0 },
-  exit: (d: number) => ({ opacity: 0, x: d * -40 }),
+  exit: (d: number) => ({ opacity: 0, x: d * -8 }),
 };
 const subVariants = {
-  initial: { opacity: 0, y: 12 },
+  initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
+  exit: { opacity: 0, y: 0 },
 };
 
 export default function DashboardContent({
@@ -86,7 +85,7 @@ export default function DashboardContent({
   const touchEndY = useRef(0);
   const hasMoved = useRef(false);
 
-  const tabsOrder = ["attendance", "exams", "hostel"];
+  const tabsOrder = ["home", "attendance", "exams", "hostel"];
 
   const handleTouchStart = (e) => {
     const touch = e.touches[0];
@@ -147,13 +146,13 @@ export default function DashboardContent({
       setAllGradesData(AllGradesData);
       localStorage.setItem("allGrades", JSON.stringify(AllGradesData));
 
-      setMessage((prev) => prev + "\n✅ All grades reloaded successfully!");
+      setMessage((prev) => prev + "\nAll grades reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "All Grades fetch failed, check console.")
+        (err instanceof Error ? err.message : "All Grades fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -183,13 +182,13 @@ export default function DashboardContent({
       localStorage.setItem("calender", JSON.stringify(CalenderRes));
       localStorage.setItem("settings", JSON.stringify({ ...settings, calendarType: FncalendarType }));
 
-      setMessage((prev) => prev + "\n✅ Calendar reloaded successfully!");
+      setMessage((prev) => prev + "\nCalendar reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Calendar fetch failed, check console.")
+        (err instanceof Error ? err.message : "Calendar fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -212,13 +211,13 @@ export default function DashboardContent({
       setGradesData(gradesData);
       localStorage.setItem("grades", JSON.stringify(gradesData));
 
-      setMessage((prev) => prev + "\n✅ Grades reloaded successfully!");
+      setMessage((prev) => prev + "\nGrades reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Grades fetch failed, check console.")
+        (err instanceof Error ? err.message : "Grades fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -238,13 +237,13 @@ export default function DashboardContent({
       setProgressBar((prev) => prev + 40);
       sethostelData(HostelData);
       localStorage.setItem("hostel", JSON.stringify(HostelData));
-      setMessage((prev) => prev + "\n✅ Hostel details reloaded successfully!");
+      setMessage((prev) => prev + "\nHostel details reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Hostel details fetch failed, check console.")
+        (err instanceof Error ? err.message : "Hostel details fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -264,13 +263,13 @@ export default function DashboardContent({
       setProgressBar((prev) => prev + 40);
       setScheduleData(ScheduleData);
       localStorage.setItem("schedule", JSON.stringify(ScheduleData));
-      setMessage((prev) => prev + "\n✅ Schedule reloaded successfully!");
+      setMessage((prev) => prev + "\nSchedule reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Schedule fetch failed, check console.")
+        (err instanceof Error ? err.message : "Schedule fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -304,13 +303,13 @@ export default function DashboardContent({
       setMoodleData(mergedData);
       localStorage.setItem("moodleData", JSON.stringify(mergedData));
 
-      setMessage((prev) => prev + "\n✅ Moodle Data fetched Successfully!");
+      setMessage((prev) => prev + "\nMoodle Data fetched ");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Moodle Data fetch failed, check console.")
+        (err instanceof Error ? err.message : "Moodle Data fetch failed, check console.")
       );
       setProgressBar(0);
     }
@@ -322,7 +321,7 @@ export default function DashboardContent({
 
   return (
     <div
-      className="w-full max-w-md md:max-w-full mx-auto overflow-x-clip"
+      className="w-full mx-auto overflow-x-clip"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -351,28 +350,7 @@ export default function DashboardContent({
         setSettings={setSettings}
       />
 
-      <div className="max-w-6xl mx-auto min-h-screen text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-        <StatsCards
-          attendancePercentage={attendancePercentage}
-          ODhoursData={ODhoursData}
-          setODhoursIsOpen={setODhoursIsOpen}
-          feedbackStatus={GradesData.feedback}
-          marksData={marksData}
-          setGradesDisplayIsOpen={setGradesDisplayIsOpen}
-          CGPAHidden={settings.CGPAHidden}
-          setCGPAHidden={(val: boolean) => {
-            setSettings(prev => ({ ...prev, CGPAHidden: val }))
-            localStorage.setItem("settings", JSON.stringify({ ...settings, CGPAHidden: val }))
-          }
-          }
-          attendancePercentageOrString={settings.attendancePercentageOrString}
-          setAttendancePercentageOrString={(val: string) => {
-            setSettings(prev => ({ ...prev, attendancePercentageOrString: val }))
-            localStorage.setItem("settings", JSON.stringify({ ...settings, attendancePercentageOrString: val }))
-          }
-          }
-        />
-
+      <div className="max-w-6xl mx-auto min-h-screen pb-16 md:px-6 text-ink-1">
         {ODhoursIsOpen && (
           <ODHoursModal
             ODhoursData={ODhoursData}
@@ -391,8 +369,30 @@ export default function DashboardContent({
         )}
 
         <AnimatePresence mode="wait" custom={dir} initial={false}>
+        {activeTab === "home" && attendanceData?.attendance && (
+          <motion.div key="home" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+            <BentoHome
+              attendance={attendanceData.attendance}
+              attendancePercentage={attendancePercentage}
+              marksData={marksData}
+              ODhoursData={ODhoursData}
+              hostelData={hostelData}
+              CGPAHidden={settings.CGPAHidden}
+              setCGPAHidden={(val: boolean) => {
+                setSettings(prev => ({ ...prev, CGPAHidden: val }))
+                localStorage.setItem("settings", JSON.stringify({ ...settings, CGPAHidden: val }))
+              }}
+              setActiveTab={setActiveTab}
+              setODhoursIsOpen={setODhoursIsOpen}
+              setGradesDisplayIsOpen={setGradesDisplayIsOpen}
+              ScheduleData={ScheduleData}
+              setActiveSubTab={setActiveSubTab}
+              calendars={calendarData?.calendars}
+            />
+          </motion.div>
+        )}
         {activeTab === "attendance" && attendanceData?.attendance && (
-          <motion.div key="attendance" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key="attendance" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             <AttendanceSubTabs
               activeSubTab={activeAttendanceSubTab}
               setActiveAttendanceSubTab={setActiveAttendanceSubTab}
@@ -400,7 +400,7 @@ export default function DashboardContent({
 
             <AnimatePresence mode="wait" initial={false}>
             {activeAttendanceSubTab === "attendance" && (
-              <motion.div key="att" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+              <motion.div key="att" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
                 <AttendanceOverview attendance={attendanceData.attendance} />
                 <AttendanceTabs
                   data={attendanceData}
@@ -413,7 +413,7 @@ export default function DashboardContent({
             )}
 
             {activeAttendanceSubTab === "calendar" && (
-              <motion.div key="cal" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+              <motion.div key="cal" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
                 <CalendarView
                   calendars={calendarData.calendars}
                   calendarType={settings.calendarType}
@@ -430,13 +430,13 @@ export default function DashboardContent({
         )}
 
         {activeTab === "exams" && marksData && (
-          <motion.div key="exams" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key="exams" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             <ExamsSubTabs
               activeSubTab={activeSubTab}
               setActiveSubTab={setActiveSubTab}
             />
             <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={activeSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+            <motion.div key={activeSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
             {activeSubTab === "marks" && <MarksSubTab data={marksData} moodleData={moodleData} handleFetchMoodle={handleFetchMoodle} setMoodleData={setMoodleData} IDs={IDs} />}
             {activeSubTab === "schedule" && <ScheduleSubTab data={ScheduleData} handleScheduleFetch={handleScheduleFetch} />}
             {activeSubTab === "grades" && <AllGradesDisplay data={allGradesData} handleAllGradesFetch={handleAllGradesFetch} CGPA={marksData.cgpa} attendance={attendanceData.attendance} />}
@@ -446,13 +446,13 @@ export default function DashboardContent({
         )}
 
         {activeTab === "hostel" && (
-          <motion.div key="hostel" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key="hostel" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             <HostelSubTabs
               HostelActiveSubTab={HostelActiveSubTab}
               setHostelActiveSubTab={setHostelActiveSubTab}
             />
             <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={HostelActiveSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+            <motion.div key={HostelActiveSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
             {HostelActiveSubTab === "mess" && <MessDisplay hostelData={hostelData} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
             {HostelActiveSubTab === "laundry" && <LaundryDisplay hostelData={hostelData} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
             {HostelActiveSubTab === "leave" && <LeaveDisplay leaveData={hostelData.leaveHistory} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
@@ -461,7 +461,6 @@ export default function DashboardContent({
           </motion.div>
         )}
         </AnimatePresence>
-        <Chepu />
       </div>
     </div>
   );
@@ -496,7 +495,7 @@ function CalendarTabWrapper({ calendarType, handleCalendarFetch }) {
         onChange={(e) => setSelectedType(e.target.value)}
         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                    dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
-                   midnight:bg-[#0f172a] midnight:text-gray-100
+                   midnight:bg-surface-1 midnight:text-gray-100
                    focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
       >
         {Object.entries(CALENDAR_TYPES).map(([value, label]) => (
@@ -508,7 +507,7 @@ function CalendarTabWrapper({ calendarType, handleCalendarFetch }) {
 
       <button
         onClick={handleSubmitCalendarType}
-        className="px-6 py-2 rounded-md font-medium text-white bg-blue-600 hover:bg-blue-700 
+        className="px-6 py-2 rounded-md font-medium text-on-accent font-semibold bg-blue-600 hover:bg-blue-700 
                    dark:bg-blue-500 dark:hover:bg-blue-600
                    data-[theme=midnight]:bg-blue-500 data-[theme=midnight]:hover:bg-blue-600
                    transition-colors duration-150"

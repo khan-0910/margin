@@ -3,16 +3,16 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import NoContentFound from "../NoContentFound";
-import { RefreshCcw } from "lucide-react";
+
 import { useEffect, useState } from "react";
 
 export default function ExamSchedule({ data, handleScheduleFetch }) {
   if (Object.keys(data.Schedule).length === 0) {
     return (
       <div>
-        <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-          Exam Schedule <button onClick={handleScheduleFetch} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-            <RefreshCcw className={`w-4 h-4`} />
+        <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
+          Exam Schedule <button onClick={handleScheduleFetch} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+            <span className="text-sm font-semibold">Refresh</span>
           </button>
         </h1>
         <NoContentFound />
@@ -109,7 +109,7 @@ export default function ExamSchedule({ data, handleScheduleFetch }) {
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Uni CC//Schedule Export//EN",
+      "PRODID:-//Margin//Schedule Export//EN",
       events,
       "END:VCALENDAR",
     ].join("\n");
@@ -148,9 +148,9 @@ export default function ExamSchedule({ data, handleScheduleFetch }) {
 
   return (
     <div className="space-y-6 p-2">
-      <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-        Exam Schedule <button onClick={handleScheduleFetch} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-          <RefreshCcw className={`w-4 h-4`} />
+      <h1 className="mb-5 flex flex-wrap items-center gap-3 px-3 md:px-0 text-2xl text-ink-1">
+        Exam Schedule <button onClick={handleScheduleFetch} className="h-8 px-3 rounded-lg bg-surface-1 text-ink-2 hover:text-ink-1 transition-colors">
+          <span className="text-sm font-semibold">Refresh</span>
         </button>
       </h1>
 
@@ -214,7 +214,7 @@ export default function ExamSchedule({ data, handleScheduleFetch }) {
         return (
           <div
             key={examType}
-            className="bg-slate-50 dark:bg-slate-800 midnight:bg-black shadow rounded-2xl p-4 midnight:outline midnight:outline-1 midnight:outline-gray-800"
+            className="card-soft p-4 mx-3 md:mx-0"
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold text-blue-700 dark:text-blue-400 midnight:text-white">
@@ -258,11 +258,11 @@ export default function ExamSchedule({ data, handleScheduleFetch }) {
                       examDate && examDate.getTime() === today.getTime();
 
                     let rowClass =
-                      "odd:bg-slate-100 even:bg-slate-200 dark:odd:bg-slate-700 dark:even:bg-slate-800 midnight:odd:bg-gray-900 midnight:even:bg-gray-800";
+                      "odd:bg-surface-2/50";
 
                     if (isPast)
                       rowClass +=
-                        " opacity-40 line-through hover:opacity-50 cursor-not-allowed";
+                        " opacity-60 line-through hover:opacity-75 cursor-not-allowed";
                     else if (isToday)
                       rowClass +=
                         " !bg-green-100 dark:!bg-green-600/40 midnight:!bg-green-700/50 !text-green-900 dark:!text-green-200";

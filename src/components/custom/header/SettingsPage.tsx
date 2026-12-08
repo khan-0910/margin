@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Save, LogOut, Eye } from "lucide-react";
+
 import { useState, useEffect } from "react";
 import { Button } from "../../ui/button";
 import config from "../../../../config.json";
@@ -31,18 +31,18 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
     }, [currSemesterID]);
 
     return (
-        <div className="fixed inset-0 z-50 bg-gray-100 dark:bg-slate-900 midnight:bg-black bg-opacity-95 flex flex-col items-center justify-start overflow-y-auto p-6">
+        <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-start overflow-y-auto p-6">
             <div className="w-full flex justify-between items-center mb-6 max-w-3xl">
-                <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100">
+                <h2 className="text-2xl text-ink-1">
                     Settings
                 </h2>
                 <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     onClick={handleClose}
                     className="cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
                 >
-                    <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+                    <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
             </div>
 
@@ -73,11 +73,10 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                     onClick={handleSaveSemester}
                     disabled={!selectedSemester || selectedSemester === currSemesterID}
                     className={`mt-8 px-4 py-2 rounded-lg font-medium flex items-center justify-center transition-colors ${!selectedSemester || selectedSemester === currSemesterID
-                        ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-                        : "bg-blue-600 hover:bg-blue-700 text-white"
+                        ? "bg-surface-2 text-ink-3 cursor-not-allowed"
+                        : "bg-blue-600 hover:bg-blue-700 text-on-accent font-semibold"
                         }`}
                 >
-                    <Save className="w-4 h-4 mr-1" />
                     Save
                 </button>
             </div>
@@ -90,7 +89,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                     >
                         Change VTOP Credentials{" "}
                         <span className="text-xs text-gray-800 dark:text-gray-600 midnight:text-gray-500">
-                            (Inside UniCC)
+                            (inside Margin)
                         </span>
                     </label>
 
@@ -123,7 +122,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                             className="absolute right-4 top-1/2 -translate-y-1/2
                                 text-gray-500 hover:text-gray-700 hover:cursor-pointer"
                         >
-                            <Eye className="w-4 h-4" />
+                            <span className="text-xs font-semibold">{showPassword ? "Hide" : "Show"}</span>
                         </button>
                     </div>
                 </div>
@@ -138,11 +137,10 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                     className={`mt-8 px-4 py-2 rounded-lg font-medium flex items-center justify-center transition-colors ${!changeUsername ||
                         !changedPassword ||
                         (changeUsername === username && changedPassword === password)
-                        ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-                        : "bg-blue-600 hover:bg-blue-700 text-white"
+                        ? "bg-surface-2 text-ink-3 cursor-not-allowed"
+                        : "bg-blue-600 hover:bg-blue-700 text-on-accent font-semibold"
                         }`}
                 >
-                    <Save className="w-4 h-4 mr-1" />
                     Save
                 </button>
             </div>
@@ -189,9 +187,8 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
             <div className="w-full max-w-3xl border-t border-gray-300 dark:border-gray-700 midnight:border-gray-800 pt-5">
                 <button
                     onClick={handleLogOutRequest}
-                    className="w-full px-4 py-2 rounded-lg font-medium flex items-center justify-center bg-red-600 hover:bg-red-700 text-white transition-colors"
+                    className="w-full px-4 py-2 rounded-lg font-medium flex items-center justify-center bg-rose text-rose-ink hover:bg-rose-mid hover:text-on-accent transition-colors"
                 >
-                    <LogOut className="w-4 h-4 mr-1" />
                     Log Out
                 </button>
             </div>

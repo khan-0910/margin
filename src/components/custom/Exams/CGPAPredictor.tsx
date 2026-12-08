@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const normalizeCourseCode = (courseCode) => courseCode?.slice(0, 8) ?? "";
@@ -112,7 +111,7 @@ export default function CGPAPredictor({ data, attendance, CGPA }) {
     };
 
     return (
-        <div className="col-span-full p-3 rounded-lg shadow bg-white dark:bg-slate-800 midnight:bg-black">
+        <div className="col-span-full card-soft p-4">
             <div className="mb-2 text-center">
                 <span className="text-lg font-semibold dark:text-green-400">
                     Predict CGPA
@@ -152,9 +151,8 @@ export default function CGPAPredictor({ data, attendance, CGPA }) {
                     <button
                         type="button"
                         onClick={handleAddSemester}
-                        className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-on-accent font-semibold transition-colors hover:bg-blue-700"
                     >
-                        <Plus className="h-4 w-4" />
                         Add Sem
                     </button>
                 </div>
@@ -191,7 +189,7 @@ export default function CGPAPredictor({ data, attendance, CGPA }) {
                                                     aria-label={`Remove semester ${SemestersCompleted + idx + 1}`}
                                                     className="inline-flex h-8 w-8 items-center justify-center rounded-md text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 midnight:hover:bg-red-950/30"
                                                 >
-                                                    <Trash2 className="h-4 w-4" />
+                                                    <span className="text-xs font-semibold">Remove</span>
                                                 </button>
                                             </div>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

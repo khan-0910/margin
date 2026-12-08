@@ -150,15 +150,15 @@ export default function TimetableVtop({ attendance }) {
         return { slotLabel: unique.join(" / "), title };
     }
 
-    const neon = "bg-[#39FF14]/30 dark:bg-[#39FF14]/20 midnight:bg-[#39FF14]/10";
-    const normal = "bg-white dark:bg-[#061017] midnight:bg-[#030507]";
+    const neon = "bg-sky text-sky-ink";
+    const normal = "bg-surface-1";
 
     const headerClass =
-        "border px-1 py-1 bg-[#eef2ff] dark:bg-[#071925] midnight:bg-[#04070a] min-w-[100px] text-[11px]";
+        "border border-line px-1 py-1 bg-surface-2 min-w-[100px] text-[11px]";
     const lunchHeaderClass =
-        "border px-1 py-1 bg-gray-300 dark:bg-[#162029] midnight:bg-[#0b1a22] min-w-[100px] text-[11px] font-semibold";
+        "border border-line px-1 py-1 bg-surface-2 text-ink-2 min-w-[100px] text-[11px] font-semibold";
     const cellBase =
-        "border px-2 py-1 min-w-[100px] h-[56px] text-[12px]";
+        "border border-line px-2 py-1 min-w-[100px] h-[56px] text-[12px]";
 
     return (
         <div className="overflow-x-auto mt-3 w-full">
@@ -168,7 +168,7 @@ export default function TimetableVtop({ attendance }) {
             <table data-scrollable className="border-collapse w-full text-center">
                 <thead>
                     <tr>
-                        <th className="border px-3 py-2 bg-gray-200 dark:bg-gray-800 midnight:bg-black">
+                        <th className="border border-line px-3 py-2 bg-gray-200 dark:bg-gray-800 midnight:bg-black">
                             DAY
                         </th>
 
@@ -201,7 +201,7 @@ export default function TimetableVtop({ attendance }) {
                 <tbody>
                     {days.map((day) => (
                         <tr key={day}>
-                            <td className="border font-semibold bg-gray-100 dark:bg-[#07101a] midnight:bg-[#020409]">
+                            <td className="border border-line font-semibold bg-surface-2">
                                 {day}
                             </td>
 

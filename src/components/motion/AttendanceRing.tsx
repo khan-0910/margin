@@ -3,16 +3,35 @@
 import { motion } from "framer-motion";
 import AnimatedNumber from "./AnimatedNumber";
 
-export function attendanceColor(p: number) {
-  return p < 75 ? "#ef4444" : p < 85 ? "#f59e0b" : "#22c55e";
+export type Tone = "mint" | "butter" | "rose";
+
+/** Attendance status as a highlighter: mint is safe, butter is near the line, rose is below 75%. */
+export function toneFor(p: number): Tone {
+  return p < 75 ? "rose" : p < 85 ? "butter" : "mint";
 }
 
-/** Circular attendance meter that draws itself in and counts up the label. */
+// Static class names so Tailwind can see them
+const TONES = {
+  mint: { fill: "bg-mint-mid", text: "text-mint-ink", mid: "var(--hl-mint-mid)", ink: "var(--hl-mint-ink)", soft: "var(--hl-mint)" },
+  butter: { fill: "bg-butter-mid", text: "text-butter-ink", mid: "var(--hl-butter-mid)", ink: "var(--hl-butter-ink)", soft: "var(--hl-butter)" },
+  rose: { fill: "bg-rose-mid", text: "text-rose-ink", mid: "var(--hl-rose-mid)", ink: "var(--hl-rose-ink)", soft: "var(--hl-rose)" },
+} as const;
+
+export function statusTone(p: number) {
+  return TONES[toneFor(p)];
+}
+
+/** Ink colour for a percentage, for inline styles */
+export function attendanceColor(p: number) {
+  return statusTone(p).ink;
+}
+
+/** Circular meter that draws itself in once; the label tweens. */
 export default function AttendanceRing({
   percent,
   label,
-  size = 104,
-  stroke = 9,
+  size = 88,
+  stroke = 6,
   delay = 0,
   color: colorOverride,
   children,
@@ -27,19 +46,13 @@ export default function AttendanceRing({
 }) {
   const p = Math.max(0, Math.min(100, Number(percent) || 0));
   const r = (size - stroke) / 2;
-  const color = colorOverride ?? attendanceColor(p);
+  const t = statusTone(p);
+  const color = colorOverride ?? t.mid;
 
   return (
-    <div className="relative" style={{ width: size, height: size }}>
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          strokeWidth={stroke}
-          className="stroke-slate-200 dark:stroke-slate-700 midnight:stroke-gray-800"
-        />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="var(--surface-2)" />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -50,11 +63,10 @@ export default function AttendanceRing({
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: p / 100 }}
-          transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
-          style={{ filter: `drop-shadow(0 0 6px ${color}55)` }}
+          transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-lg font-bold text-gray-900 dark:text-gray-100 midnight:text-gray-100">
+      <div className="absolute inset-0 flex items-center justify-center text-[15px] font-medium text-ink-1 tabular-nums">
         {children ?? <AnimatedNumber value={label ?? p} suffix="%" />}
       </div>
     </div>

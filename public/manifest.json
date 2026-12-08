@@ -1,15 +1,24 @@
 {
-    "name": "Uni CC",
-    "short_name": "Uni CC",
-    "start_url": "/",
+    "name": "Margin",
+    "short_name": "Margin",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#ffffff",
+    "background_color": "#0e1a2b",
     "icons": [
         {
-            "src": "/logo.png",
+            "src": "margin-mark.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        },
+        {
+            "src": "logo.png",
             "sizes": "512x512",
             "type": "image/png"
         }
     ],
-    "orientation": "portrait"
+    "orientation": "portrait",
+    "theme_color": "#0e1a2b",
+    "description": "Attendance, marks, timetable and the mess menu from VTOP",
+    "scope": "./"
 }

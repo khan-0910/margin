@@ -23,12 +23,12 @@ export default function SegmentedTabs<T extends string>({
   className?: string;
 }) {
   const id = useId();
-  const pad = size === "lg" ? "py-2.5" : size === "md" ? "py-2" : "px-3.5 py-1.5";
+  const pad = size === "lg" ? "h-10 px-4" : size === "md" ? "h-9 px-4" : "h-9 px-3.5";
 
   return (
     <div
       role="tablist"
-      className={`relative flex gap-1 rounded-xl p-1 bg-gray-200/80 dark:bg-slate-800 midnight:bg-[#0b0b0b] midnight:ring-1 midnight:ring-gray-800 ${className}`}
+      className={`relative flex gap-1 rounded-2xl p-1 bg-surface-1/70 shadow-[0_1px_2px_rgb(0_0_0/0.06)] ${className}`}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -38,17 +38,15 @@ export default function SegmentedTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`relative ${size === "sm" ? "" : "flex-1"} ${pad} rounded-lg text-sm font-medium cursor-pointer outline-none
-              focus-visible:ring-2 focus-visible:ring-blue-400 transition-colors duration-200
-              ${active
-                ? "text-white"
-                : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 midnight:text-gray-400 midnight:hover:text-gray-100"}`}
+            className={`relative ${size === "sm" ? "" : "flex-1"} ${pad} inline-flex items-center justify-center rounded-xl text-sm font-semibold cursor-pointer outline-none whitespace-nowrap
+              focus-visible:ring-2 focus-visible:ring-blue-300 transition-colors duration-150
+              ${active ? "text-on-accent" : "text-ink-2 hover:text-ink-1"}`}
           >
             {active && (
               <motion.span
                 layoutId={`pill-${id}`}
-                className="absolute inset-0 rounded-lg bg-blue-600 dark:bg-blue-500 midnight:bg-blue-700 shadow-md shadow-blue-600/25"
-                transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                className="absolute inset-0 rounded-xl bg-blue-500 shadow-[0_6px_14px_-6px_rgb(242_140_56/0.45)]"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
             <span className="relative z-10">{o.label}</span>

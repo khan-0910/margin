@@ -9,8 +9,8 @@ import { attendanceRes, ODListItem, ODListRaw } from "@/types/data/attendance";
 import { AllGradesRes } from "@/types/data/allgrades";
 import { loadActivityTree, saveActivityTree } from "@/lib/activit-tree";
 import demoData from '../../app/demoData.json';
+import Wordmark from '../brand/Wordmark';
 import { AnimatePresence, motion } from "framer-motion";
-import DomainMigration from "./DomainMigration";
 
 export const API_BASE = "https://api-unicc.arya22.dev";
 
@@ -69,7 +69,7 @@ export default function LoginPage() {
   const [Calender, setCalender] = useState<object>({});
   const [activeDay, setActiveDay] = useState<string>("");
   const [isReloading, setIsReloading] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<string>("attendance");
+  const [activeTab, setActiveTab] = useState<string>("home");
   const [attendancePercentage, setattendancePercentage] = useState<object>({});
   const [ODhoursData, setODhoursData] = useState<object>({});
   const [ODhoursIsOpen, setODhoursIsOpen] = useState<boolean>(false);
@@ -213,7 +213,7 @@ export default function LoginPage() {
       if (!data.success || !data.authorizedID || !data.cookies)
         throw new Error(data.message || "Login failed.");
 
-      setMessage((prev) => prev + "\n✅ Login successful");
+      setMessage((prev) => prev + "\nSigned in");
       setProgressBar((prev) => prev + 30);
 
       return {
@@ -245,7 +245,7 @@ export default function LoginPage() {
           body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ Attendance/Marks fetched");
+          setMessage(prev => prev + "\nAttendance/Marks fetched");
           setProgressBar(prev => prev + 10);
           return j;
         }),
@@ -256,7 +256,7 @@ export default function LoginPage() {
           body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ Grades fetched");
+          setMessage(prev => prev + "\nGrades fetched");
           setProgressBar(prev => prev + 5);
           return j;
         }),
@@ -267,7 +267,7 @@ export default function LoginPage() {
           body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ Exam schedule fetched");
+          setMessage(prev => prev + "\nExam schedule fetched");
           setProgressBar(prev => prev + 5);
           return j;
         }),
@@ -278,7 +278,7 @@ export default function LoginPage() {
           body: JSON.stringify({ cookies: cookies, authorizedID, csrf }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ Hostel details fetched");
+          setMessage(prev => prev + "\nHostel details fetched");
           setProgressBar(prev => prev + 5);
           return j;
         }),
@@ -294,7 +294,7 @@ export default function LoginPage() {
           }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ Calendar fetched");
+          setMessage(prev => prev + "\nCalendar fetched");
           setProgressBar(prev => prev + 5);
           return j;
         }),
@@ -304,7 +304,7 @@ export default function LoginPage() {
           body: JSON.stringify({ cookies: cookies, authorizedID, csrf }),
         }).then(async r => {
           const j = await r.json();
-          setMessage(prev => prev + "\n✅ All grades fetched");
+          setMessage(prev => prev + "\nAll grades fetched");
           setProgressBar(prev => prev + 10);
           return j;
         }),
@@ -328,7 +328,7 @@ export default function LoginPage() {
       localStorage.setItem("hostel", JSON.stringify(HostelRes));
       localStorage.setItem("calender", JSON.stringify(calenderRes));
 
-      setMessage(prev => prev + "\n✅ All data loaded successfully!");
+      setMessage(prev => prev + "\nAll data loaded");
       setProgressBar(100);
       setIsLoggedIn(true);
       setIsReloading(false);
@@ -341,7 +341,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Login failed")
+        (err instanceof Error ? err.message : "Login failed")
       );
       setProgressBar(0);
       throw err;
@@ -373,7 +373,7 @@ export default function LoginPage() {
         setMarksData(marksRes);
         localStorage.setItem("attendance", JSON.stringify(attRes));
         localStorage.setItem("marks", JSON.stringify(marksRes));
-        setMessage(prev => prev + "\n✅ Attendance & Marks fetched");
+        setMessage(prev => prev + "\nAttendance & Marks fetched");
         setProgressBar(prev => prev + 30);
       });
 
@@ -406,7 +406,7 @@ export default function LoginPage() {
 
             setMoodleData(merged);
             localStorage.setItem("moodleData", JSON.stringify(merged));
-            setMessage(prev => prev + "\n✅ Moodle data fetched");
+            setMessage(prev => prev + "\nMoodle data fetched");
             setProgressBar(prev => prev + 20);
           })()
         );
@@ -422,7 +422,7 @@ export default function LoginPage() {
       //     const GradesData = await res.json();
       //     setGradesData(GradesData);
       //     localStorage.setItem("grades", JSON.stringify(GradesData));
-      //     setMessage(prev => prev + "\n✅ Grades data fetched");
+      //     setMessage(prev => prev + "\nGrades data fetched");
       //     setProgressBar(prev => prev + 20);
       //   })()
       // )
@@ -437,7 +437,7 @@ export default function LoginPage() {
       //     const scheduleData = await res.json();
       //     setScheduleData(scheduleData);
       //     localStorage.setItem("schedule", JSON.stringify(scheduleData));
-      //     setMessage(prev => prev + "\n✅ Schedule data fetched");
+      //     setMessage(prev => prev + "\nSchedule data fetched");
       //     setProgressBar(prev => prev + 20);
       //   })()
       // )
@@ -464,7 +464,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error(err);
       setMessage(
-        "❌ " + (err instanceof Error ? err.message : "Login failed")
+        (err instanceof Error ? err.message : "Login failed")
       );
       setProgressBar(0);
     }
@@ -499,7 +499,7 @@ export default function LoginPage() {
   const handleFormSubmit = (e) => {
     e.preventDefault();
     if (!IDs.VtopUsername || !IDs.VtopPassword) {
-      return alert("Please fill all the fields!");
+      return alert("Enter your registration number and password");
     }
     handleLogin();
   };
@@ -609,32 +609,16 @@ export default function LoginPage() {
     return () => clearTimeout(timer);
   }, [isReloading]);
 
-  const [isOldDomain, setIsOldDomain] = useState(false);
-
-  useEffect(() => {
-    setIsOldDomain(window.location.hostname === "uni-cc.site");
-  }, []);
-
-  if (isOldDomain) {
-    return <DomainMigration />;
-  }
-
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#04060d]">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-5">
-          <motion.div
-            className="h-14 w-14 rounded-2xl p-[1.5px] bg-gradient-to-br from-blue-400 via-violet-500 to-cyan-400"
-            animate={{ rotate: [0, 90, 180, 270, 360], borderRadius: ["16px", "28px", "16px", "28px", "16px"] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <div className="h-full w-full rounded-[inherit] bg-[#070b17]" />
-          </motion.div>
-          <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10">
+          <p className="text-[32px] font-bold tracking-[-0.03em] text-ink-1">Margin<span className="text-blue-500">.</span></p>
+          <div className="h-1 w-28 overflow-hidden rounded-full bg-blue-500/20">
             <motion.div
-              className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-400 to-violet-400"
+              className="h-full w-1/3 rounded-full bg-blue-500"
               animate={{ x: ["-100%", "300%"] }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
         </div>
@@ -644,13 +628,11 @@ export default function LoginPage() {
 
   return (
     <motion.div
-      className={`min-h-screen flex flex-col transition-colors ${(!isLoggedIn && !demoMode)
-        ? "dark bg-[#04060d] text-gray-100"
-        : "bg-gray-50 dark:bg-gray-900 midnight:bg-black text-gray-900 dark:text-gray-100 midnight:text-gray-100"}`}
+      className="min-h-screen flex flex-col text-ink-1"
     >
       {isAPIworking && !isOffline && (
-        <div className="top-0 left-0 w-full bg-yellow-500 text-black text-center py-2 font-medium">
-          ⚠️ Unable to connect to API services. Please check back later. ⚠️
+        <div className="w-full bg-butter text-butter-ink text-center py-2 text-sm">
+          Can’t reach the data service right now. Your saved data is shown, try refreshing later
         </div>
       )}
       <motion.div layout>
@@ -669,7 +651,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -40 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="w-full z-50 bg-blue-500 text-white shadow-lg"
+                className="w-full z-50 bg-blue-500 text-on-accent font-semibold shadow-lg"
               >
                 <div className="flex flex-col items-center justify-center py-2 px-4 text-sm font-medium">
                   <span className="whitespace-pre-wrap">{message}</span>
@@ -712,22 +694,15 @@ export default function LoginPage() {
 
       {(isLoggedIn || demoMode) && (
         <>
-          {/* <div className="top-0 left-0 w-full bg-yellow-500 text-black text-center py-2 font-medium">
-        After the recent VTOP update our API seems to be not working properly. We are working on fixing it. Please check back later. ⚠️
+          {/* <div className="w-full bg-butter text-butter-ink text-center py-2 text-sm">
+        After the recent VTOP update the data service is not working properly
       </div> */}
-          {isOffline && <div className="top-0 left-0 w-full bg-yellow-500 text-black text-center py-2 font-medium">
-            ⚠️ You’re currently offline. Some features may not work.
+          {isOffline && <div className="w-full bg-butter text-butter-ink text-center py-2 text-sm">
+            You’re offline. Showing your last saved data
           </div>}
-          {demoMode && <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full flex justify-center py-1.5 bg-gradient-to-r from-blue-600/0 via-blue-600/15 to-blue-600/0 text-xs font-medium text-blue-600 dark:text-blue-300 midnight:text-blue-300"
-          >
-            <span className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-              Demo mode · sample data
-            </span>
-          </motion.div>}
+          {demoMode && <div className="w-full border-b border-line py-2 text-center text-xs text-ink-2">
+            Demo mode, sample data from a made-up student
+          </div>}
           <DashboardContent
             activeTab={activeTab}
             setActiveTab={setActiveTab}

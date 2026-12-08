@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { Button } from "../../ui/button";
 
 export default function PrivacyPolicyPage({ handleClose }) {
@@ -12,17 +11,17 @@ export default function PrivacyPolicyPage({ handleClose }) {
                 </h2>
                 <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     onClick={handleClose}
                     className="cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
                 >
-                    <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+                    <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
             </div>
 
             <div className="w-full max-w-3xl space-y-4 text-gray-700 dark:text-gray-300 midnight:text-gray-200 text-sm leading-relaxed">
                 <p>
-                    This Privacy Policy describes how <strong>Uni CC</strong> handles data when you use the app.
+                    This Privacy Policy describes how <strong>Margin</strong> handles data when you use the app.
                 </p>
 
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 mt-4">
@@ -38,17 +37,17 @@ export default function PrivacyPolicyPage({ handleClose }) {
                     Cookies & Analytics
                 </h3>
                 <p>
-                    <strong>Uni CC</strong> uses <strong>Vercel Analytics</strong> and <strong>Google Analytics</strong>
+                    <strong>Margin</strong> uses <strong>Vercel Analytics</strong>
                     to gather <em>anonymous, aggregate data</em> such as page visits, device types, and general
                     interaction information. These analytics help improve the app’s performance and user experience.
                 </p>
                 <p>
                     This data does <strong>not</strong> include any personally identifiable information such as names,
-                    login credentials, or academic records. The analytics cookies are handled entirely by
-                    <strong> Google </strong> and <strong>Vercel</strong> under their respective privacy policies.
+                    login credentials, or academic records. The analytics cookies are handled by
+                    <strong> Vercel</strong> under its privacy policy.
                 </p>
                 <p>
-                    Uni CC does not track users, create profiles, sell data, or share analytics with any third party.
+                    Margin does not track users, create profiles, sell data, or share analytics with any third party.
                     These analytics are used purely for <strong>educational and experimental</strong> purposes and can be
                     cleared anytime by removing browser cookies.
                 </p>
@@ -74,7 +73,7 @@ export default function PrivacyPolicyPage({ handleClose }) {
                     Open Source
                 </h3>
                 <p>
-                    <strong>Uni CC</strong> is an <strong>open-source project</strong> created for learning and
+                    <strong>Margin</strong> is an <strong>open-source project</strong> created for learning and
                     experimentation purposes. The source code is publicly available, and anyone is welcome to
                     explore, modify, or contribute improvements through the project’s GitHub repository.
                 </p>

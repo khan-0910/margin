@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import ReelsScroller from "./ReelScroller";
-import { X } from "lucide-react";
 
 export function ReloadModal({ message, onClose, progressBar }) {
     useEffect(() => {
@@ -13,28 +11,28 @@ export function ReloadModal({ message, onClose, progressBar }) {
     }, []);
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center z-60 backdrop-blur-sm">
-            <div className="bg-gray-700 rounded-xl p-6 w-full max-w-md text-white">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-lg font-bold">Reload Session</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <div className="w-[92%] max-w-sm rounded-[20px] border border-line bg-background p-5 text-ink-1 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl">Refreshing from VTOP</h2>
                     <button
                         onClick={onClose}
-                        className="p-1 rounded-full hover:bg-gray-600 transition"
+                        aria-label="Close"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 transition-colors duration-150 hover:bg-surface-2 hover:text-ink-1"
                     >
-                        <X className="w-5 h-5" />
+                        <span className="text-sm font-semibold text-ink-2">Close</span>
                     </button>
                 </div>
 
                 {message && (
-                    <div className="flex flex-col items-center justify-center gap-3 text-sm">
-                        <ReelsScroller />
-                        <div className="w-36 bg-gray-600/50 rounded-full h-2 overflow-hidden">
+                    <div className="mt-4 space-y-3 text-sm">
+                        <div className="h-1 overflow-hidden rounded-full bg-surface-2">
                             <div
-                                className="h-2 bg-blue-500 transition-all duration-500 ease-in-out"
-                                style={{ width: `${progressBar}%` }}
-                            ></div>
+                                className="h-full origin-left rounded-full bg-blue-500 transition-transform duration-300"
+                                style={{ transform: `scaleX(${(progressBar ?? 0) / 100})` }}
+                            />
                         </div>
-                        <span className="whitespace-pre-wrap">{message}</span>
+                        <p className="whitespace-pre-wrap text-ink-2">{message}</p>
                     </div>
                 )}
             </div>

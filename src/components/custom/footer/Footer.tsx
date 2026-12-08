@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Github, Settings, Link, Database } from "lucide-react";
 import { IconToggle } from "../toggle";
 import { Button } from "../../ui/button";
 import DataPage from "./DataPage";
@@ -57,68 +56,30 @@ export default function Footer({ isLoggedIn }: FooterProps) {
   };
 
   return (
-    <footer className="bg-transparent text-gray-700 dark:text-gray-300 midnight:text-gray-300 flex items-center justify-center">
+    <footer className="text-ink-2">
       {showStoragePage && isLoggedIn && <DataPage handleClose={() => setShowStoragePage(false)} handleDeleteItem={handleDeleteItem} storageData={storageData} />}
       {showPolicy && <PrivacyPolicyPage handleClose={() => setShowPolicy(false)} />}
       {showTOS && <TermsOfServicePage handleClose={() => setShowTOS(false)} />}
-      <div className="max-w-7xl mx-auto px-3 py-6 text-center w-full">
-        <hr className="border-gray-300 dark:border-gray-700 midnight:border-gray-700 w-11/12 mx-auto mb-6" />
-
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <Button variant="outline" size="icon" asChild>
-            <a
-              href="https://github.com/Arya4930/UniCC"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github
-                size={20}
-                className="text-gray-600 dark:text-gray-300 midnight:text-gray-300"
-              />
-            </a>
-          </Button>
-          <Button variant="outline" size="icon" asChild>
-            <a
-              href="https://arya22.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Link
-                size={20}
-                className="text-gray-600 dark:text-gray-300 midnight:text-gray-300"
-              />
-            </a>
-          </Button>
-
-          <p className="text-sm font-medium tracking-wide px-5">
-            Made for No reason<br></br>By My heart{" "}
-            {/* <span className="ml-2 text-xs text-gray-400">v0.1.3</span> */}
+      <div className="max-w-6xl mx-auto mt-12 px-3 md:px-6 py-6 border-t border-line flex flex-wrap items-center justify-between gap-4">
+        <div className="text-xs text-ink-3 leading-5">
+          <p>
+            Margin, built on{" "}
+            <a href="https://github.com/Arya4930/UniCC" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink-1">
+              UniCC by Arya4930
+            </a>{" "}
+            (MIT)
           </p>
-
-          <Button variant="outline" size="icon" onClick={openStoragePage}>
-            <Database className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all" />
-          </Button>
-          <IconToggle />
+          <p>
+            <button onClick={() => setShowPolicy(true)} className="underline underline-offset-2 hover:text-ink-1">Privacy</button>
+            <span className="mx-2">·</span>
+            <button onClick={() => setShowTOS(true)} className="underline underline-offset-2 hover:text-ink-1">Terms</button>
+          </p>
         </div>
-
-        <span className="text-xs text-gray-500 dark:text-gray-400 midnight:text-gray-400 block">
-          &copy; {new Date().getFullYear()} Arya Evil Inc. All rights reserved. &nbsp;
-        </span>
-        <div>
-          <Button
-            variant="ghost"
-            className="mt-2 w-18 h-6 underline text-xs text-gray-500 dark:text-gray-400 midnight:text-gray-400"
-            onClick={() => setShowPolicy(true)}
-          >
-            Privacy Policy
-          </Button> • 
-          <Button
-            variant="ghost"
-            className="mt-2 ml-1 w-22 h-6 underline text-xs text-gray-500 dark:text-gray-400 midnight:text-gray-400"
-            onClick={() => setShowTOS(true)}
-          >
-            Terms of Service
-          </Button>
+        <div className="flex items-center gap-1">
+          <button onClick={openStoragePage} className="h-9 rounded-xl px-3 text-xs font-semibold text-ink-2 transition-colors hover:text-ink-1">
+            Stored data
+          </button>
+          <IconToggle />
         </div>
       </div>
     </footer>

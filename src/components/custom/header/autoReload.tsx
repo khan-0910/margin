@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Plus, Trash2, AlertCircle, Info } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import type { settings } from "@/components/custom/Main";
 
@@ -165,7 +164,6 @@ export default function AutoReload({settings}: {settings?: settings}) {
                         <div className="flex flex-col gap-4">
                             {/* Explanatory Note */}
                             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 midnight:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50 midnight:border-blue-900/40 text-blue-900 dark:text-blue-200 midnight:text-blue-100 text-xs leading-relaxed">
-                                <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                                 <p>
                                     As soon as you open the app, if the time the app last reloaded was before any of the scheduled times below, the app will automatically reload your data (provided there is a stable internet connection). Max of 3 Distinct Times recommended
                                 </p>
@@ -190,9 +188,8 @@ export default function AutoReload({settings}: {settings?: settings}) {
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
                                         onClick={handleAddTime}
-                                        className="cursor-pointer px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-xs"
+                                        className="cursor-pointer px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-on-accent font-semibold transition-colors shadow-xs"
                                     >
-                                        <Plus className="w-4 h-4" />
                                         Add Time
                                     </motion.button>
                                 </div>
@@ -206,7 +203,6 @@ export default function AutoReload({settings}: {settings?: settings}) {
                                             exit={{ opacity: 0, y: -4 }}
                                             className="text-xs text-red-500 dark:text-red-400 flex items-center gap-1 mt-1"
                                         >
-                                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                                             {error}
                                         </motion.p>
                                     )}
@@ -215,7 +211,7 @@ export default function AutoReload({settings}: {settings?: settings}) {
 
                             {/* Scheduled Times List */}
                             <div className="flex flex-col gap-2">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 midnight:text-gray-400">
+                                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 midnight:text-gray-400">
                                     Scheduled Times ({times.length})
                                 </p>
 
@@ -239,7 +235,6 @@ export default function AutoReload({settings}: {settings?: settings}) {
                                                     className="flex items-center justify-between px-3 py-2 rounded-lg bg-gray-200/70 dark:bg-slate-800 midnight:bg-gray-900 border border-gray-300/50 dark:border-gray-700/60 midnight:border-gray-800"
                                                 >
                                                     <div className="flex items-center gap-2">
-                                                        <Clock className="w-4 h-4 text-blue-500 shrink-0" />
                                                         <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100">
                                                             {formatTime12Hour(time)}
                                                         </span>
@@ -253,7 +248,7 @@ export default function AutoReload({settings}: {settings?: settings}) {
                                                         aria-label={`Remove time ${time}`}
                                                         className="cursor-pointer p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-gray-300/60 dark:hover:bg-slate-700 midnight:hover:bg-gray-800 transition-colors"
                                                     >
-                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                        <span className="text-xs font-semibold">Remove</span>
                                                     </motion.button>
                                                 </motion.div>
                                             ))}

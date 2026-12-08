@@ -1,4 +1,5 @@
 'use client'
+import { asset } from "@/lib/basePath";
 
 import { useState, useEffect } from 'react'
 import { Switch } from "@/components/ui/switch"
@@ -44,7 +45,7 @@ export default function PushNotificationManager() {
     }, [])
 
     async function registerServiceWorker() {
-        const registration = await navigator.serviceWorker.register('/sw.js')
+        const registration = await navigator.serviceWorker.register(asset('/sw.js'))
         const sub = await registration.pushManager.getSubscription()
         setSubscription(sub)
     }

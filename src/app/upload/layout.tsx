@@ -1,5 +1,5 @@
 export const metadata = {
-    title: "Upload Files - Unicc",
+    title: "Upload files · Margin",
     description: "Upload Now, access later",
 };
 

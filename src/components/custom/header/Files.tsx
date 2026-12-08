@@ -1,16 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Eye } from "lucide-react";
-import {
-    File,
-    FileText,
-    FileArchive,
-    FileVideo,
-    FileImage,
-    FileSpreadsheet,
-    FileCode,
-    Download,
-    Trash2
-} from "lucide-react";
+
 import { API_BASE } from "../Main";
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from "@/components/ui/shadcn-io/dropzone";
 
@@ -142,15 +131,11 @@ export default function Files() {
                         </span>
                     )}
 
-                    {open ? (
-                        <ChevronDown className="w-5 h-5" />
-                    ) : (
-                        <ChevronRight className="w-5 h-5" />
-                    )}
+                    <span className="text-xs font-semibold">{open ? "Hide" : "Show"}</span>
                 </div>
             </button>
 
-            <div className={`transition-all duration-300 ${open ? "max-h-[500px] overflow-y-auto" : "max-h-0 overflow-hidden"}`}>
+            <div className={`transition-colors duration-300 ${open ? "max-h-[500px] overflow-y-auto" : "max-h-0 overflow-hidden"}`}>
                 {loadingFiles ? (
                     <p className="text-gray-500 dark:text-gray-400 midnight:text-gray-300">Loading…</p>
                 ) : (
@@ -236,7 +221,7 @@ export default function Files() {
                                                             className="p-1 rounded-md border border-transparent hover:border-blue-500 
                                                             text-blue-600 dark:text-blue-400 midnight:text-blue-300"
                                                         >
-                                                            <Eye className="w-5 h-5" />
+                                                            <span className="text-xs font-semibold">View</span>
                                                         </a>
                                                         
                                                         <button
@@ -244,7 +229,7 @@ export default function Files() {
                                                             className="p-1 rounded-md border border-transparent hover:border-blue-500 
                                                                 text-blue-600 dark:text-blue-400 midnight:text-blue-300"
                                                         >
-                                                            <Download className="w-5 h-5" />
+                                                            <span className="text-xs font-semibold">Download</span>
                                                         </button>
 
                                                         <button
@@ -256,7 +241,7 @@ export default function Files() {
                                                                     : "text-red-600 dark:text-red-400 midnight:text-red-400 border-red-500 hover:bg-red-200 dark:hover:bg-red-700 midnight:hover:bg-red-800"
                                                                 }`}
                                                         >
-                                                            <Trash2 className="w-5 h-5" />
+                                                            <span className="text-xs font-semibold">Delete</span>
                                                         </button>
                                                     </>)}
                                             </div>
@@ -272,14 +257,6 @@ export default function Files() {
     );
 }
 
-const getFileIcon = (ext: string) => {
-    if (!ext) return <File className="w-5 h-5 text-gray-500" />;
-    const e = ext.toLocaleLowerCase();
-    if (["jpg", "jpeg", "png", "gif", "bmp", "svg", "webp"].includes(e)) return <FileImage className="w-5 h-5 text-blue-600" />;
-    if (["pdf"].includes(e)) return <FileText className="w-5 h-5 text-red-600" />;
-    if (["zip", "rar", "7z"].includes(e)) return <FileArchive className="w-5 h-5 text-yellow-600" />;
-    if (["mp4", "mov", "avi"].includes(e)) return <FileVideo className="w-5 h-5 text-purple-600" />;
-    if (["xlsx", "xls", "csv"].includes(e)) return <FileSpreadsheet className="w-5 h-5 text-green-600" />;
-    if (["js", "ts", "json", "html", "css", "py"].includes(e)) return <FileCode className="w-5 h-5 text-indigo-600" />;
-    return <File className="w-5 h-5" />;
-}
+const getFileIcon = (ext: string) => (
+    <span className="inline-block w-12 text-[11px] font-bold text-ink-3">{(ext || "file").toUpperCase().slice(0, 4)}</span>
+);

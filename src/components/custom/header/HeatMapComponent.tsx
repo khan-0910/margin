@@ -2,7 +2,7 @@
 
 import { loadActivityTree } from "@/lib/activit-tree";
 import HeatMap from "@uiw/react-heat-map";
-import { ChevronDown, ChevronRight } from "lucide-react";
+
 import { useState, useEffect, useRef } from "react";
 
 export default function ReloadActivityHeatmap() {
@@ -54,15 +54,11 @@ export default function ReloadActivityHeatmap() {
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between text-left text-xl font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100 hover:cursor-pointer"
       >
-        <span>Reload Activity{" "}<span className="text-xs text-gray-500">(Yes, this exists for no reason)</span></span>
-        {open ? (
-          <ChevronDown className="w-5 h-5" />
-        ) : (
-          <ChevronRight className="w-5 h-5" />
-        )}
+        <span>Reload Activity{" "}</span>
+        <span className="text-xs font-semibold">{open ? "Hide" : "Show"}</span>
       </button>
       <div
-        className={`transition-all overflow-hidden ${open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+        className={`transition-colors overflow-hidden ${open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
           }`}
       >
         <div
@@ -112,13 +108,13 @@ export default function ReloadActivityHeatmap() {
                 );
               }}
               panelColors={{
-                0: "#e8f1ff",
-                1: "#c6dbff",
-                2: "#99c2ff",
-                3: "#6aa8ff",
-                5: "#3d8eff",
-                7: "#106dff",
-                10: "#0846a3",
+                0: "#efece6",
+                1: "#dcefe3",
+                2: "#c3e4cf",
+                3: "#a6d5b8",
+                5: "#86c29f",
+                7: "#62a681",
+                10: "#3f7d5c",
               }}
             />
           </div>
@@ -132,11 +128,11 @@ export default function ReloadActivityHeatmap() {
             left: Math.min(tooltip.x, window.innerWidth - 200),
             top: tooltip.y,
             pointerEvents: "none",
-            background: "rgba(18,22,26,0.95)",
-            color: "#e6edf3",
+            background: "rgba(38,35,31,0.94)",
+            color: "#f4f1ea",
             padding: "6px 10px",
             borderRadius: 8,
-            boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
             fontSize: 13,
             zIndex: 9999,
             whiteSpace: "nowrap",

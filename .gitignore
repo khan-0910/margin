@@ -57,3 +57,6 @@ certificates
 out
 public/sw.js
 public/swe-worker*
+
+# local tool settings
+/.claude/

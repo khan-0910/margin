@@ -1,19 +1,20 @@
 "use client"
 
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2, Clock, User2 } from "lucide-react"
-import GlowCard from "../../motion/GlowCard"
-import AttendanceRing, { attendanceColor } from "../../motion/AttendanceRing"
+import AttendanceRing from "../../motion/AttendanceRing"
 import { useState, useEffect } from "react"
+import { motion } from "framer-motion"
 
-export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalValues }) {
+const titleCase = (t?: string) => (t || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+
+export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalValues, runsToday = undefined }) {
     const [ongoing, setOngoing] = useState(false);
     const lab = a.slotName.split('')[0] === "L";
 
     const isOngoing = () => {
         if (!a.time || !activeDay) return false;
 
-        const today = new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+        // runsToday: the timetable today follows (a Saturday can run Friday's)
+        const today = runsToday || new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
         if (!today.startsWith(activeDay.slice(0, 3).toUpperCase())) return false;
 
         const [startStr, endStr] = a.time.split("-").map(t => t.trim());
@@ -38,103 +39,66 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
 
     useEffect(() => {
         setOngoing(isOngoing());
-    }, [a.time, activeDay]);
+        const t = setInterval(() => setOngoing(isOngoing()), 30_000);
+        return () => clearInterval(t);
+    }, [a.time, activeDay, runsToday]);
+
+    const total = a.totalClasses || 0;
+    const attended = a.attendedClasses || 0;
+    const pct = total ? (attended / total) * 100 : 0;
+    const live = ongoing && !isHoliday;
+
+    let advice: { text: string; cls: string } | null = null;
+    if (total > 0) {
+        const unit = (n: number) => `${n} ${lab ? (n === 1 ? "lab" : "labs") : (n === 1 ? "class" : "classes")}`;
+        if (pct < 75) {
+            const needed = Math.ceil((0.75 * total - attended) / 0.25);
+            advice = { text: `Attend ${unit(lab ? Math.ceil(needed / 2) : needed)} more to reach 75%`, cls: "bg-rose text-rose-ink" };
+        } else {
+            const canMiss = Math.floor(attended / 0.75 - total);
+            const v = lab ? Math.floor(canMiss / 2) : canMiss;
+            advice = v === 0
+                ? { text: pct >= 85 ? `No skips yet, too few classes held` : `On the line, attend the next ${lab ? "lab" : "class"}`, cls: pct >= 85 ? "bg-sky text-sky-ink" : "bg-butter text-butter-ink" }
+                : { text: `Can skip ${unit(v)} and stay above 75%`, cls: "bg-mint text-mint-ink" };
+        }
+    }
 
     return (
-        <GlowCard
+        <motion.button
+            type="button"
             onClick={onClick}
-            color={`${attendanceColor(Number(a.attendancePercentage) || 0)}55`}
-            className={`relative p-4 rounded-2xl cursor-pointer h-full flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1
-                ${(ongoing && !isHoliday) ? "ring-2 ring-amber-400/70 shadow-[0_0_30px_-6px_rgba(251,191,36,0.6)]" : ""}`}
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className={`card-soft group h-full w-full text-left p-5 cursor-pointer outline-none transition-shadow duration-200 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_36px_-12px_rgb(0_0_0/0.22)] focus-visible:ring-2 focus-visible:ring-blue-300
+                ${live ? "neon-live" : ""}`}
         >
-            {(ongoing && !isHoliday) && (
-                <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-500">
-                    <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
-                    </span>
-                    Live now
-                </span>
-            )}
-            <div className="flex justify-between items-center">
-                <div className="flex flex-col gap-2 flex-grow min-w-0">
-                    <CardHeader className="p-0">
-                        <CardTitle className="font-display text-base md:text-lg font-semibold leading-snug pr-16 text-gray-800 dark:text-gray-100 midnight:text-gray-100">
-                            {a.courseTitle}
-                        </CardTitle>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 midnight:text-gray-400">
-                            {a.slotName}
+            <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                    {live && (
+                        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-blue-500 px-2.5 py-1 text-xs font-bold text-on-accent">
+                            <span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-black/30" /><span className="h-1.5 w-1.5 rounded-full bg-on-accent" /></span>
+                            In class now
                         </p>
-                    </CardHeader>
-
-                    <CardContent className="p-0 text-sm text-gray-600 dark:text-gray-300 midnight:text-gray-300 space-y-1">
-                        <div className="flex items-center gap-2">
-                            <Building2 size={16} className="text-gray-500 dark:text-gray-400 midnight:text-gray-400" />
-                            <span>{a.slotVenue}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Clock size={16} className="text-gray-500 dark:text-gray-400 midnight:text-gray-400" />
-                            <span>{a.time}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <User2 size={16} className="text-gray-500 dark:text-gray-400 midnight:text-gray-400 shrink-0" />
-                            <span className="truncate">{a.faculty}</span>
-                        </div>
-                        <p>
-                            <span className="text-gray-500 dark:text-gray-400">Attended</span>{" "}
-                            <span className="font-semibold">
-                                {a.attendedClasses}/{a.totalClasses}
-                            </span>
-                        </p>
-                    </CardContent>
-                    {a.totalClasses > 0 && (() => {
-                        const attended = a.attendedClasses;
-                        const total = a.totalClasses;
-                        const percentage = (attended / total) * 100;
-
-                        if (percentage < 75) {
-                            const needed = Math.ceil((0.75 * total - attended) / (1 - 0.75));
-                            const neededValue = lab ? Math.ceil(needed / 2) : needed;
-
-                            return (
-                                <p className="text-red-500 dark:text-red-400 midnight:text-red-400 text-sm">
-                                    Need to attend <strong>{neededValue}</strong> more {lab ? "lab" : "class"}
-                                    {neededValue > 1 && (lab ? "s" : "es")} to reach 75%.
-                                </p>
-                            );
-                        } else {
-                            const canMiss = Math.floor(attended / 0.75 - total);
-                            const canMissValue = lab ? Math.floor(canMiss / 2) : canMiss;
-
-                            if (canMissValue === 0) {
-                                return (
-                                    <p className="text-yellow-500 dark:text-yellow-400 midnight:text-yellow-400 text-sm">
-                                        You are on the edge! Attend the next {lab ? "lab" : "class"}.
-                                    </p>
-                                );
-                            } else {
-                                return (
-                                    <p className="text-green-500 dark:text-green-400 midnight:text-green-400 text-sm">
-                                        Can miss <strong>{canMissValue}</strong> {lab ? "lab" : "class"}
-                                        {canMissValue !== 1 && (lab ? "s" : "es")} and stay above 75%.
-                                    </p>
-                                );
-                            }
-                        }
-                    })()}
-                </div>
-
-                <div className="flex-shrink-0 flex flex-col items-center justify-center ml-3">
-                    <AttendanceRing
-                        percent={Number(a.attendancePercentage) || 0}
-                        label={!decimalValues ? a.attendancePercentage : (a.totalClasses ? (a.attendedClasses / a.totalClasses * 100).toFixed(1) : 0)}
-                        size={96}
-                    />
-                    <p className="text-center text-xs font-semibold mt-2 text-gray-700 dark:text-gray-300 midnight:text-gray-300">
-                        Attendance
+                    )}
+                    <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{a.time}</p>
+                    <h3 className="mt-1 text-[17px] font-bold leading-6 tracking-[-0.01em] text-ink-1">{a.courseTitle}</h3>
+                    <p className="mt-1 text-[13px] text-ink-3">
+                        {[a.slotVenue, titleCase(a.faculty)].filter(Boolean).join("  ·  ")}
                     </p>
                 </div>
+                <AttendanceRing
+                    percent={Number(a.attendancePercentage) || 0}
+                    label={!decimalValues ? a.attendancePercentage : pct.toFixed(1)}
+                    size={64}
+                    stroke={6}
+                />
             </div>
-        </GlowCard>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                {advice && <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${advice.cls}`}>{advice.text}</span>}
+                <span className="text-[13px] font-medium tabular-nums text-ink-3">{attended}/{total} · {a.slotName}</span>
+            </div>
+        </motion.button>
     );
 }

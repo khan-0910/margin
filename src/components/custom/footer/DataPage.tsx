@@ -1,6 +1,6 @@
 "use client";
 
-import { X, ChevronDown, ChevronUp, Save, Copy, Check } from "lucide-react";
+
 import { useState, useEffect, use } from "react";
 import { Button } from "../../ui/button";
 
@@ -41,7 +41,7 @@ function LocalStorageItem({ storageKey, value, onDelete }: LocalStorageItemProps
                         {storageKey}
                     </p>
                     <pre
-                        className={`text-sm text-gray-600 dark:text-gray-400 midnight:text-gray-300 break-all mt-1 whitespace-pre-wrap font-mono transition-all duration-300 ease-in-out ${!showValue ? "blur-sm select-none" : ""
+                        className={`text-sm text-gray-600 dark:text-gray-400 midnight:text-gray-300 break-all mt-1 whitespace-pre-wrap font-mono transition-colors duration-300 ease-in-out ${!showValue ? "blur-sm select-none" : ""
                             }`}
                         onClick={() => setShowValue(true)}
                     >
@@ -54,11 +54,11 @@ function LocalStorageItem({ storageKey, value, onDelete }: LocalStorageItemProps
                         >
                             {expanded ? (
                                 <>
-                                    Show Less <ChevronUp size={14} />
+                                    Show less
                                 </>
                             ) : (
                                 <>
-                                    Show More <ChevronDown size={14} />
+                                    Show more
                                 </>
                             )}
                         </button>
@@ -70,13 +70,13 @@ function LocalStorageItem({ storageKey, value, onDelete }: LocalStorageItemProps
                         onClick={() => {navigator.clipboard.writeText(parsedValue); setCopied(true); setTimeout(() => setCopied(false), 2000);}}
                         className="hover:cursor-pointer text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 midnight:hover:text-blue-400 transition cursor-pointer"
                     >
-                        {copied ? <Check size={18} className="text-green-500 dark:text-green-400" /> : <Copy size={18} />}
+                        <span className="text-xs font-semibold">{copied ? "Copied" : "Copy"}</span>
                     </button>
                     <button
                         onClick={onDelete}
                         className="hover:cursor-pointer text-red-500 hover:text-red-700 dark:hover:text-red-400 midnight:hover:text-red-400 transition cursor-pointer"
                     >
-                        <X size={18} />
+                        <span className="text-sm font-semibold text-ink-2">Close</span>
                     </button>
                 </div>
             </div>
@@ -93,11 +93,11 @@ export default function DataPage({ handleClose, handleDeleteItem, storageData }:
                 </h2>
                 <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     onClick={handleClose}
                     className="cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-800 midnight:hover:bg-gray-900"
                 >
-                    <X size={22} className="text-gray-600 dark:text-gray-300 midnight:text-gray-200" />
+                    <span className="text-sm font-semibold text-ink-2">Close</span>
                 </Button>
             </div>
             <div className="w-full max-w-3xl space-y-3">

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import SegmentedTabs from "../../motion/SegmentedTabs";
+import { statusTone } from "../../motion/AttendanceRing";
 
 export default function OverallAttendancePredictor({
   attendanceData,
@@ -10,17 +11,15 @@ export default function OverallAttendancePredictor({
   dayCardsMap,
   impDates,
 }) {
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
   const [dateStates, setDateStates] = useState({});
   const [mode, setMode] = useState("LID"); // CAT1, CAT2, LID
 
   const allWorkingDays = useMemo(() => {
+    const fromCalendar = calendarWorkingDays(analyzeCalendars);
+    return fromCalendar.length ? fromCalendar : recurringWeekdays(8);
+  }, [analyzeCalendars]);
+
+  function calendarWorkingDays(analyzeCalendars) {
     if (!Array.isArray(analyzeCalendars)) return [];
 
     const monthNames = [
@@ -52,7 +51,7 @@ export default function OverallAttendancePredictor({
         })
         .filter(Boolean);
     });
-  }, [analyzeCalendars]);
+  }
 
   const [monthIdx, setMonthIdx] = useState(0);
 
@@ -60,7 +59,7 @@ export default function OverallAttendancePredictor({
     new Set(allWorkingDays.map((d) => `${d.month} ${d.year}`))
   );
   const currentMonth = monthsAvailable[monthIdx];
-  const cutoffDate =
+  const rawCutoff =
     mode === "CAT1"
       ? impDates.cat1Date
       : mode === "CAT2"
@@ -73,12 +72,17 @@ export default function OverallAttendancePredictor({
             )
           )
           : null;
+  const cutoffDate = futureOrNull(rawCutoff);
+
+  // only days on which at least one of your classes recurs
+  const classDays = new Set(Object.keys(dayCardsMap || {}).filter((k) => dayCardsMap[k]?.length).map((k) => k.slice(0, 3).toUpperCase()));
 
   const visibleDays = allWorkingDays.filter((d) => {
     if (!d || !d.date) return false;
 
     const sameMonth = `${d.month} ${d.year}` === currentMonth;
     if (!sameMonth) return false;
+    if (classDays.size && !classDays.has(String(d.weekday || "").slice(0, 3).toUpperCase())) return false;
     if (cutoffDate && d.date > cutoffDate) return false;
     return true;
   });
@@ -148,6 +152,7 @@ export default function OverallAttendancePredictor({
             ? impDates.lidLabDate
             : impDates.lidTheoryDate;
         }
+        effectiveCutoff = futureOrNull(effectiveCutoff);
 
         const filteredDays = allWorkingDays.filter(
           (d) => !effectiveCutoff || d.date <= effectiveCutoff
@@ -190,168 +195,136 @@ export default function OverallAttendancePredictor({
     impDates
   ]);
 
-  const totalAttended = predictions.reduce((sum, p) => sum + (parseInt(p.predictedAttended) || 0), 0);
-  const totalClasses = predictions.reduce((sum, p) => sum + (parseInt(p.predictedTotal) || 0), 0);
-
-  const overallAvg = totalClasses > 0 ? ((totalAttended / totalClasses) * 100).toFixed(1) : "0.0";
+  const sum = (arr, k) => arr.reduce((t, p) => t + (parseInt(p[k]) || 0), 0);
+  const totalAttended = sum(predictions, "predictedAttended");
+  const totalClasses = sum(predictions, "predictedTotal");
+  const overallAvg = totalClasses > 0 ? (totalAttended / totalClasses) * 100 : 0;
+  const nowAvg = (() => {
+    const t = sum(predictions, "totalClasses");
+    return t ? (sum(predictions, "attendedClasses") / t) * 100 : 0;
+  })();
+  const changed = Object.keys(dateStates).length > 0;
 
   const buttonOptions = [impDates.cat1Date > new Date() ? "CAT1" : null, impDates.cat2Date > new Date() ? "CAT2" : null, impDates.lidLabDate > new Date() || impDates.lidTheoryDate > new Date() ? "LID" : null].filter(Boolean);
+  const LABEL = { CAT1: "Till CAT I", CAT2: "Till CAT II", LID: "Till last day" };
+  const STATE = [
+    { label: "Attending", cls: "bg-surface-2 text-ink-1 hover:bg-mint hover:text-mint-ink" },
+    { label: "Not attending", cls: "bg-rose text-rose-ink" },
+    { label: "Ignored", cls: "bg-surface-2/40 text-ink-3 line-through" },
+  ];
+  const smallBtn = "h-8 rounded-lg px-3 text-xs font-semibold text-ink-2 transition-colors hover:text-ink-1 hover:bg-surface-2 disabled:opacity-40 disabled:pointer-events-none";
 
   return (
-    <div data-scrollable className="bg-gray-100 dark:bg-slate-800 midnight:bg-black p-5 rounded-2xl shadow-lg transition-all duration-300">
-      <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 midnight:text-gray-100 mb-2">
-        Overall Attendance Predictor
-      </h2>
-
-      <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
-        <div className="flex items-center gap-2">
-          {buttonOptions.map((type) => (
-            <Button
-              key={type}
-              variant={mode === type ? "default" : "outline"}
-              size="sm"
-              onClick={() => setMode(type)}
-              className={`text-xs ${mode === type
-                ? "bg-blue-600 text-white dark:bg-blue-700"
-                : "bg-gray-200 dark:bg-slate-700 midnight:bg-gray-900 text-gray-700 dark:text-gray-200 midnight:text-gray-200 hover:bg-blue-200 dark:hover:bg-blue-800 midnight:hover:bg-gray-800"
-                }`}
-            >
-              {type === "CAT1"
-                ? "Till CAT I"
-                : type === "CAT2"
-                  ? "Till CAT II"
-                  : "Till LID"}
-            </Button>
-          ))}
+    <section className="card-soft mx-3 md:mx-0 p-5 md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-2xl text-ink-1">Plan your classes</h2>
+          <p className="mt-1 text-sm text-ink-2">Tap a date to mark it not attending, tap again to ignore it</p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
-            className="dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
-          >
-            <ChevronLeft />
-          </Button>
-          <p className="font-semibold text-gray-800 dark:text-gray-100 midnight:text-gray-100 text-center">
-            {currentMonth?.slice(0, -4) || ""}
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() =>
-              setMonthIdx((i) => Math.min(monthsAvailable.length - 1, i + 1))
-            }
-            className="dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
-          >
-            <ChevronRight />
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={resetSelected}
-            className="dark:hover:bg-slate-700 midnight:hover:bg-gray-900"
-            title="Reset selections"
-          >
-            <RotateCcw size={16} />
-          </Button>
+        <div className="text-right">
+          <p className="text-xs font-semibold text-ink-3">Overall {changed ? "after this" : "if you attend all"}</p>
+          <p className={`text-3xl font-extrabold tabular-nums ${statusTone(overallAvg).text}`}>{overallAvg.toFixed(1)}%</p>
+          <p className="text-xs text-ink-3 tabular-nums">now {nowAvg.toFixed(1)}%</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2 mb-5">
-        {visibleDays.map((d, i) => {
-          const time = d.date.getTime();
-          const state =
-            dateStates[time] !== undefined
-              ? dateStates[time]
-              : attendanceLockDates.has(time)
-                ? 2
-                : 0;
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {buttonOptions.length > 1 ? (
+          <SegmentedTabs size="sm" value={mode} onChange={setMode} options={buttonOptions.map((t) => ({ value: t, label: LABEL[t] }))} />
+        ) : <span />}
+        <div className="flex items-center gap-1">
+          <button className={smallBtn} disabled={monthIdx === 0} onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}>Prev</button>
+          <p className="min-w-[110px] text-center text-sm font-bold capitalize text-ink-1">{(currentMonth || "").toLowerCase()}</p>
+          <button className={smallBtn} disabled={monthIdx >= monthsAvailable.length - 1} onClick={() => setMonthIdx((i) => Math.min(monthsAvailable.length - 1, i + 1))}>Next</button>
+          <button className={smallBtn} disabled={!changed} onClick={resetSelected}>Reset</button>
+        </div>
+      </div>
 
-          const formatted = d.date.getDate();
-          const weekday = d.date.toLocaleDateString("en-US", { weekday: "short" });
-          const isToday = d.date.toDateString() === new Date().toDateString();
-          return (
-            <div
-              key={i}
-              onClick={() => toggleDate(d.date)}
-              className={`cursor-pointer flex flex-col items-center justify-center gap-1 p-2 rounded-lg text-center font-medium transition-all duration-150
-                ${state === 1
-                  ? "bg-red-500 text-white scale-105"
-                  : state === 2
-                    ? "bg-gray-500 text-white opacity-70"
-                    : d.date.toDateString() === new Date().toDateString()
-                      ? "bg-blue-500 text-white font-bold"
-                      : "bg-white dark:bg-slate-900 midnight:bg-gray-950 text-gray-700 dark:text-gray-200 midnight:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30 midnight:hover:bg-gray-800"
-                }`}
-            >
-              <span className="text-base">{formatted}</span>
-              <span
-                className={`text-[10px] uppercase ${isToday
-                  ? "text-white"
-                  : "text-gray-500 dark:text-gray-400 midnight:text-gray-400"
-                  }`}
+      {visibleDays.length === 0 ? (
+        <p className="mt-4 rounded-xl bg-surface-2 py-6 text-center text-sm text-ink-3">No classes left to plan</p>
+      ) : (
+        <div className="mt-4 grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-2">
+          {visibleDays.map((d) => {
+            const time = d.date.getTime();
+            const state = dateStates[time] ?? (attendanceLockDates.has(time) ? 2 : 0);
+            const isToday = d.date.toDateString() === new Date().toDateString();
+            return (
+              <motion.button
+                key={time}
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => toggleDate(d.date)}
+                title={STATE[state].label}
+                className={`flex flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-500" : ""}`}
               >
-                {weekday}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="flex items-center justify-center gap-4 mb-3 text-xs font-medium text-gray-700 dark:text-gray-300 midnight:text-gray-300">
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 border-2 border-dashed border-gray-500 rounded-sm"></div>
-          <span>Attending</span>
+                <span className="text-base font-bold tabular-nums">{d.date.getDate()}</span>
+                <span className="text-[10px] font-semibold opacity-70">{d.date.toLocaleDateString("en-US", { weekday: "short" })}</span>
+              </motion.button>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 bg-red-500 rounded-sm"></div>
-          <span>Not Attending</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 bg-gray-500 opacity-70 rounded-sm"></div>
-          <span>Ignored</span>
-        </div>
-      </div>
+      )}
 
-      <p className="font-semibold text-center text-blue-600 dark:text-blue-400 midnight:text-blue-400 mb-3">
-        Predicted Overall Attendance ({mode}): {overallAvg}%
-      </p>
-
-      <div className="max-h-64 overflow-y-auto space-y-2 text-sm rounded-lg bg-white dark:bg-slate-900 midnight:bg-gray-950 p-3 shadow-inner">
-        {predictions.map((p, i) => (
-          <div
-            key={i}
-            className="flex justify-between items-center border-b border-gray-300 dark:border-gray-700 midnight:border-gray-800 pb-1"
-          >
-            <span
-              className="text-gray-700 dark:text-gray-200 midnight:text-gray-200 truncate max-w-[70%]"
-              title={p.courseTitle}
-            >
-              <span className="hidden sm:inline">{p.courseTitle}</span>
-              <span className="sm:hidden">
-                {p.courseTitle.length > 20
-                  ? p.courseTitle.slice(0, 20) + "..."
-                  : p.courseTitle}
-              </span>
-            </span>
-            <span
-              className={`font-semibold ${p.predictedPercent < 75
-                ? "text-red-500"
-                : p.predictedPercent < 85
-                  ? "text-yellow-400"
-                  : "text-green-400"
-                }`}
-            >
-              {p.predictedAttended}/{p.predictedTotal} ({p.predictedPercent}%)
-            </span>
-          </div>
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-ink-3">
+        {STATE.map((st, i) => (
+          <span key={i} className="inline-flex items-center gap-1.5">
+            <span className={`h-3 w-3 rounded ${i === 0 ? "bg-surface-2 ring-1 ring-line" : i === 1 ? "bg-rose-mid" : "bg-surface-2/40 ring-1 ring-line"}`} />
+            {st.label}
+          </span>
         ))}
       </div>
-    </div>
+
+      <ul className="mt-6 space-y-3">
+        {predictions.map((p) => {
+          const pct = Number(p.predictedPercent) || 0;
+          const now = p.totalClasses ? (p.attendedClasses / p.totalClasses) * 100 : 0;
+          const t = statusTone(pct);
+          return (
+            <li key={p.courseCode + p.slotName}>
+              <div className="flex items-baseline justify-between gap-4 text-sm">
+                <span className="truncate text-ink-1">{p.courseTitle}{p.courseCode?.endsWith("(L)") && <span className="ml-2 text-xs text-ink-3">Lab</span>}</span>
+                <span className="shrink-0 tabular-nums">
+                  <span className="text-ink-3">{p.predictedAttended}/{p.predictedTotal}</span>
+                  <span className={`ml-2 font-bold ${t.text}`}>{pct.toFixed(1)}%</span>
+                </span>
+              </div>
+              <div className="relative mt-1.5 h-2 rounded-[4px] bg-surface-2">
+                <div className="absolute inset-y-0 left-0 rounded-[4px] border border-dashed border-ink-3/50" style={{ width: `${Math.min(now, 100)}%` }} />
+                <motion.div className={`absolute inset-y-0 left-0 rounded-[4px] ${t.fill}`} animate={{ width: `${Math.min(pct, 100)}%` }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} />
+                <span className="absolute -inset-y-1 w-px bg-ink-3/50" style={{ left: "75%" }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
+}
+
+/** A date in the future, else null (past cutoffs mean "no cutoff"). */
+function futureOrNull(d) {
+  return d instanceof Date && d > new Date() ? d : null;
+}
+
+/** shortcut: when the academic calendar has no future working days, assume Mon to Fri for the next `weeks` weeks */
+function recurringWeekdays(weeks) {
+  const out = [];
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  for (let i = 0; i < weeks * 7; i++) {
+    const day = new Date(d);
+    day.setDate(d.getDate() + i);
+    const wd = day.getDay();
+    if (wd === 0 || wd === 6) continue;
+    out.push({
+      date: day,
+      weekday: day.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase(),
+      month: day.toLocaleDateString("en-US", { month: "long" }),
+      year: day.getFullYear(),
+      events: [],
+    });
+  }
+  return out;
 }
 
 function countFutureClassesForCourse(courseCode, dayCardsMap, allWorkingDays, dateStates, cutoffDate, attendanceLockDates) {
