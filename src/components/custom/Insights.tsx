@@ -37,7 +37,9 @@ function Reveal({ label, open, onToggle, footer, children }: { label: string; op
   );
 }
 
-export function MarksStats({ marksData, CGPAHidden, setCGPAHidden, setGradesDisplayIsOpen }: Record<string, any>) {
+export function MarksStats({ marksData, setGradesDisplayIsOpen }: Record<string, any>) {
+  // hidden on every visit, a tap shows it; never saved, so it is hidden again next time
+  const [cgpaOpen, setCgpaOpen] = useState(false);
   const cg = marksData?.cgpa;
   const credits = Number(cg?.creditsEarned) + Number(cg?.nonGradedRequirement || 0);
   const [creditsOpen, setOpen] = useState(false);
@@ -49,7 +51,7 @@ export function MarksStats({ marksData, CGPAHidden, setCGPAHidden, setGradesDisp
   if (!cg) return null;
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 px-3 md:px-0">
-      <Reveal label="CGPA" open={!CGPAHidden} onToggle={() => setCGPAHidden(!CGPAHidden)}>
+      <Reveal label="CGPA" open={cgpaOpen} onToggle={() => setCgpaOpen(!cgpaOpen)}>
         <AnimatedNumber value={Number(cg.cgpa)} decimals={2} />
       </Reveal>
       {Number.isFinite(credits) && (

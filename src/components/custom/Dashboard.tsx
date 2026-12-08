@@ -435,11 +435,6 @@ export default function DashboardContent({
               <>
                 <MarksStats
                   marksData={marksData}
-                  CGPAHidden={settings.CGPAHidden}
-                  setCGPAHidden={(val: boolean) => {
-                    setSettings(prev => ({ ...prev, CGPAHidden: val }))
-                    localStorage.setItem("settings", JSON.stringify({ ...settings, CGPAHidden: val }))
-                  }}
                   setGradesDisplayIsOpen={setGradesDisplayIsOpen}
                 />
                 <GradeNeededCard marksData={marksData} />
