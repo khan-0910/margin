@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import ErrorDiagnosticCard from "@/components/custom/ErrorDiagnosticCard";
+import { recoverFromStaleChunk } from "@/lib/staleChunk";
 
 type ErrorWithDigest = Error & { digest?: string };
 
@@ -14,6 +15,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error("[Margin client route error]", error);
+    recoverFromStaleChunk(error);
   }, [error]);
 
   return (

@@ -82,9 +82,9 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
   const next = live || today.find((c: any) => c.start > nowMin);
   const laterCount = today.filter((c: any) => c.start > nowMin).length - (live ? 0 : next ? 1 : 0);
   const week = useMemo(() => weekPlan(attendance || [], slotMap, now, holidays, order), [attendance, now.getDate(), holidays, order]);
-  // ended class -> status; no record while VTOP has posted later days means it did not run
+  // ended class -> status; on a past day VTOP has posted (that day or later), no record means it did not run
   const posted = useMemo(() => lastPosted(courses), [attendance]);
-  const happened = (c: any, d: { date: Date }) => STATUS[classStatus(c, d.date) || (+d.date < posted ? "none" : "pending")];
+  const happened = (c: any, d: { date: Date; isToday: boolean }) => STATUS[classStatus(c, d.date) || (!d.isToday && +d.date <= posted ? "none" : "pending")];
   const ended = (c: any, d: { past: boolean; isToday: boolean }) => d.past || (d.isToday && c.end <= nowMin);
   const [pickedDay, setPickedDay] = useState<number | null>(null);
   const shownDay = pickedDay ?? Math.max(0, week.findIndex((d) => d.isToday));

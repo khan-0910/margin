@@ -121,9 +121,11 @@ function HistoryBar({ a, pct }) {
         .filter((v) => v.date)
         .sort((x, y) => +x.date - +y.date)
     // VTOP may log only recent classes: older ones fill in front, dimmed, so the bar still matches the totals
-    const total = Number(a.totalClasses) || 0
+    // VTOP counts a lab session as 2 classes but logs it once, so labs tick per session
+    const per = String(a.slotName || "").startsWith("L") ? 2 : 1
+    const total = Math.round((Number(a.totalClasses) || 0) / per)
     const missing = Math.max(0, total - log.length)
-    const wentMissing = Math.min(missing, Math.max(0, (Number(a.attendedClasses) || 0) - log.filter((l) => l.kind !== "absent").length))
+    const wentMissing = Math.min(missing, Math.max(0, Math.round((Number(a.attendedClasses) || 0) / per) - log.filter((l) => l.kind !== "absent").length))
     const ticks = [
         ...Array.from({ length: missing }, (_, k) => ({ date: null, kind: k < wentMissing ? "present" : "absent", old: true })),
         ...log,
@@ -138,7 +140,7 @@ function HistoryBar({ a, pct }) {
 
     const step = Math.min(0.03, 0.6 / ticks.length)
     return (
-        <div className={`relative mt-3 flex h-3 items-end overflow-hidden ${ticks.length > 40 ? "gap-px" : "gap-[2px]"}`} aria-label={`${a.attendedClasses} of ${total} classes attended`}>
+        <div className={`relative mt-3 flex h-3 items-end overflow-hidden ${ticks.length > 40 ? "gap-px" : "gap-[2px]"}`} aria-label={`${a.attendedClasses} of ${a.totalClasses} classes attended`}>
             {ticks.map((l, k) => (
                 <motion.span
                     key={k}
