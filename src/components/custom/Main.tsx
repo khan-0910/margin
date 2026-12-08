@@ -583,7 +583,7 @@ export default function LoginPage() {
     });
 
     setSettings(defaultSettings);
-    setAttendanceData(demoData.attendance);
+    setAttendanceAndOD(demoData.attendance as any);
     setMarksData(demoData.marks);
     setGradesData(demoData.grades);
     setAllGradesData(demoData.allGrades);
@@ -632,7 +632,9 @@ export default function LoginPage() {
 
   return (
     <motion.div
-      className="min-h-screen bg-gray-50 dark:bg-gray-900 midnight:bg-black flex flex-col text-gray-900 dark:text-gray-100 midnight:text-gray-100 transition-colors"
+      className={`min-h-screen flex flex-col transition-colors ${(!isLoggedIn && !demoMode)
+        ? "dark bg-[#04060d] text-gray-100"
+        : "bg-gray-50 dark:bg-gray-900 midnight:bg-black text-gray-900 dark:text-gray-100 midnight:text-gray-100"}`}
     >
       {isAPIworking && !isOffline && (
         <div className="top-0 left-0 w-full bg-yellow-500 text-black text-center py-2 font-medium">
@@ -678,7 +680,7 @@ export default function LoginPage() {
       </motion.div>
 
       {(!isLoggedIn && !demoMode) && (
-        <div className="flex-grow flex items-center justify-center p-4">
+        <div className="flex-grow flex">
           <LoginForm
             username={IDs.VtopUsername}
             setUsername={(val: string) =>

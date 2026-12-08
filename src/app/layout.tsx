@@ -1,8 +1,8 @@
 import * as React from "react"
-import { Geist, Geist_Mono, Roboto } from 'next/font/google';
+import { Geist, Geist_Mono, Roboto, Sora } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { ThemeProvider } from "../components/themeprovider";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import SmoothScroll from "../components/motion/SmoothScroll";
 import type { Viewport, Metadata } from "next";
 import './globals.css';
 
@@ -21,6 +21,12 @@ export const viewport: Viewport = {
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const sora = Sora({
+  variable: '--font-display',
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
 });
 
 const roboto = Roboto({
@@ -65,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head />
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${sora.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -74,12 +80,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange
           value={{ light: "light", dark: "dark", midnight: "midnight" }}
         >
-          {children}
+          <SmoothScroll>{children}</SmoothScroll>
         </ThemeProvider>
         <Analytics />
       </body>
-      <GoogleAnalytics gaId="G-40NYS6B13N" />
-      <GoogleAnalytics gaId="G-2H76BLP4VK" />
     </html>
   );
 }

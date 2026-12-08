@@ -1,9 +1,9 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2, Clock } from "lucide-react"
-import { CircularProgressbar, buildStyles } from "react-circular-progressbar"
-import "react-circular-progressbar/dist/styles.css"
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Building2, Clock, User2 } from "lucide-react"
+import GlowCard from "../../motion/GlowCard"
+import AttendanceRing, { attendanceColor } from "../../motion/AttendanceRing"
 import { useState, useEffect } from "react"
 
 export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalValues }) {
@@ -41,18 +41,25 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
     }, [a.time, activeDay]);
 
     return (
-        <Card
+        <GlowCard
             onClick={onClick}
-            className={`p-4 rounded-lg shadow-sm transition-shadow duration-300 cursor-pointer h-full flex flex-col justify-between
-                ${(ongoing && !isHoliday)
-                    ? "ring-2 ring-yellow-200 shadow-lg bg-yellow-50 dark:bg-yellow-900/40 midnight:bg-yellow-900/40"
-                    : "hover:shadow-md dark:hover:shadow-lg midnight:hover:shadow-lg"
-                }`}
+            color={`${attendanceColor(Number(a.attendancePercentage) || 0)}55`}
+            className={`relative p-4 rounded-2xl cursor-pointer h-full flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1
+                ${(ongoing && !isHoliday) ? "ring-2 ring-amber-400/70 shadow-[0_0_30px_-6px_rgba(251,191,36,0.6)]" : ""}`}
         >
+            {(ongoing && !isHoliday) && (
+                <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-500">
+                    <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                    </span>
+                    Live now
+                </span>
+            )}
             <div className="flex justify-between items-center">
-                <div className="flex flex-col gap-2 flex-grow">
+                <div className="flex flex-col gap-2 flex-grow min-w-0">
                     <CardHeader className="p-0">
-                        <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-100 midnight:text-gray-100">
+                        <CardTitle className="font-display text-base md:text-lg font-semibold leading-snug pr-16 text-gray-800 dark:text-gray-100 midnight:text-gray-100">
                             {a.courseTitle}
                         </CardTitle>
                         <p className="text-sm text-gray-500 dark:text-gray-400 midnight:text-gray-400">
@@ -69,11 +76,12 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
                             <Clock size={16} className="text-gray-500 dark:text-gray-400 midnight:text-gray-400" />
                             <span>{a.time}</span>
                         </div>
+                        <div className="flex items-center gap-2">
+                            <User2 size={16} className="text-gray-500 dark:text-gray-400 midnight:text-gray-400 shrink-0" />
+                            <span className="truncate">{a.faculty}</span>
+                        </div>
                         <p>
-                            <strong>Faculty:</strong> {a.faculty}
-                        </p>
-                        <p>
-                            <strong>Classes Attended:</strong>{" "}
+                            <span className="text-gray-500 dark:text-gray-400">Attended</span>{" "}
                             <span className="font-semibold">
                                 {a.attendedClasses}/{a.totalClasses}
                             </span>
@@ -116,28 +124,17 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
                     })()}
                 </div>
 
-                <div className="w-28 h-28 flex-shrink-0 flex flex-col items-center justify-center ml-4">
-                    <CircularProgressbar
-                        value={a.attendancePercentage}
-                        text={`${!decimalValues ? a.attendancePercentage : (a.attendedClasses/a.totalClasses * 100).toFixed(1)}%`}
-                        styles={buildStyles({
-                            pathColor:
-                                a.attendancePercentage < 75
-                                    ? "#EF4444"
-                                    : a.attendancePercentage < 85
-                                        ? "#FACC15"
-                                        : "#2df04aff",
-                            textColor: "currentColor",
-                            trailColor: "#CBD5E1",
-                            strokeLinecap: "round",
-                            pathTransitionDuration: 0.5,
-                        })}
+                <div className="flex-shrink-0 flex flex-col items-center justify-center ml-3">
+                    <AttendanceRing
+                        percent={Number(a.attendancePercentage) || 0}
+                        label={!decimalValues ? a.attendancePercentage : (a.totalClasses ? (a.attendedClasses / a.totalClasses * 100).toFixed(1) : 0)}
+                        size={96}
                     />
                     <p className="text-center text-xs font-semibold mt-2 text-gray-700 dark:text-gray-300 midnight:text-gray-300">
                         Attendance
                     </p>
                 </div>
             </div>
-        </Card>
+        </GlowCard>
     );
 }

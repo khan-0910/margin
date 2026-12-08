@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import CourseCard from "./courseCard";
+import { motion } from "framer-motion";
+import SegmentedTabs from "../../motion/SegmentedTabs";
 import { analyzeAllCalendars } from "@/lib/analyzeCalendar";
 import PopupCard from "./PopupCard";
 import config from '../../../../config.json';
@@ -160,35 +162,41 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-        <button onClick={() => setShowTimetable(true)} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
+      <h1 className="flex items-center justify-center gap-3 text-xl font-bold mt-2 mb-1 text-center text-gray-900 dark:text-gray-100 midnight:text-gray-100">
+        <button onClick={() => setShowTimetable(true)} className="p-2.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
           <Calendar className={`w-4 h-4`} />
         </button>
         {" "} Weekly Attendance {" "}
-        <button onClick={() => setShowPredictor(true)} className="mt-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
+        <button onClick={() => setShowPredictor(true)} className="p-2.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
           <BadgeQuestionMark className={`w-4 h-4`} />
         </button>
       </h1>
 
-      <div className="flex gap-2 mb-3 justify-center flex-wrap">
-        {daysWithClasses.map((d) => (
-          <button
-            key={d}
-            onClick={() => setActiveDay(d)}
-            className={`px-4 py-2 rounded-md text-sm md:text-base font-medium transition-colors duration-150
-              ${activeDay === d
-                ? "bg-blue-600 text-white midnight:bg-blue-700"
-                : "bg-gray-200 text-gray-700 hover:bg-blue-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 midnight:bg-black midnight:text-gray-200 midnight:hover:bg-gray-800 midnight:outline midnight:outline-1 midnight:outline-gray-800"
-              }`}
-          >
-            {d}
-          </button>
-        ))}
+      <div className="flex justify-center mb-2 px-2" data-scrollable>
+        <SegmentedTabs
+          size="sm"
+          className="max-w-full overflow-x-auto"
+          value={activeDay}
+          onChange={setActiveDay}
+          options={daysWithClasses.map((d) => ({ value: d, label: d }))}
+        />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-2">
+      <motion.div
+        key={activeDay}
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 p-2"
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
+      >
         {dayCardsMap[activeDay]?.map((a, idx) => (
-          <div key={idx}>
+          <motion.div
+            key={idx}
+            variants={{
+              hidden: { opacity: 0, y: 28, scale: 0.96 },
+              show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 240, damping: 24 } },
+            }}
+          >
             <CourseCard
               a={a}
               onClick={() => setExpandedIdx(idx)}
@@ -206,9 +214,9 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
                 decimalValues={decimalValues}
               />
             )}
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
       <div className="flex justify-center mb-4">
         <button
           onClick={() => setShowBiometric(true)}

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { LogOut, RefreshCcw, Settings } from "lucide-react";
+import { RefreshCcw, Settings, CalendarCheck2, GraduationCap, Home } from "lucide-react";
+import { motion } from "framer-motion";
+import SegmentedTabs from "../../motion/SegmentedTabs";
 import SettingsPage from "./SettingsPage";
 
 export default function NavigationTabs({
@@ -27,13 +29,8 @@ export default function NavigationTabs({
     setTimeout(() => setIsSpinning(false), 600);
   };
 
-  const tabBase = "flex-1 py-3 text-sm font-medium transition-colors";
-  const tabActive = "bg-blue-600 text-white dark:bg-blue-500 dark:text-gray-100 midnight:bg-blue-700 midnight:text-gray-100";
-  const tabInactive =
-    "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-300 dark:hover:bg-slate-700 midnight:bg-black midnight:text-gray-100 midnight:hover:bg-gray-800";
-
   return (
-    <div data-scrollable className="flex w-full shadow-sm pb-4 dark:bg-slate-900 midnight:bg-black">
+    <div className="sticky top-0 z-40 flex items-center gap-2 w-full px-3 py-2.5 border-b border-gray-200/70 dark:border-slate-800 midnight:border-gray-900 bg-white/75 dark:bg-slate-900/75 midnight:bg-black/75 backdrop-blur-xl">
       {showSettingsPage && (
         <SettingsPage
           handleClose={() => setShowSettingsPage(false)}
@@ -62,41 +59,38 @@ export default function NavigationTabs({
       )}
       <button
         onClick={() => setShowSettingsPage(true)}
-        className="w-12 flex items-center justify-center bg-gray-400 hover:cursor-pointer text-white text-sm font-medium hover:bg-gray-500 dark:bg-gray-500 dark:hover:bg-gray-600 midnight:bg-gray-600 midnight:hover:bg-gray-700 transition-colors"
+        aria-label="Settings"
+        className="group shrink-0 h-10 w-10 flex items-center justify-center rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-200/70 dark:text-gray-300 dark:hover:text-white dark:hover:bg-slate-800 midnight:text-gray-300 midnight:hover:bg-gray-900 transition-colors cursor-pointer"
       >
-        <Settings className="w-5 h-5" />
+        <Settings className="w-5 h-5 transition-transform duration-500 group-hover:rotate-90" />
       </button>
 
-      <button
-        onClick={() => setActiveTab("attendance")}
-        className={`${tabBase} ${activeTab === "attendance" ? tabActive : tabInactive
-          }`}
-      >
-        Attendance
-      </button>
+      <SegmentedTabs
+        size="lg"
+        className="flex-1 min-w-0"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          { value: "attendance", label: <span className="inline-flex items-center gap-1.5"><CalendarCheck2 className="w-4 h-4 hidden sm:block" />Attendance</span> },
+          { value: "exams", label: <span className="inline-flex items-center gap-1.5"><GraduationCap className="w-4 h-4 hidden sm:block" />Exams</span> },
+          { value: "hostel", label: <span className="inline-flex items-center gap-1.5"><Home className="w-4 h-4 hidden sm:block" />Hostel</span> },
+        ]}
+      />
 
-      <button
-        onClick={() => setActiveTab("exams")}
-        className={`${tabBase} ${activeTab === "exams" ? tabActive : tabInactive
-          }`}
-      >
-        Exams
-      </button>
-
-      <button
-        onClick={() => setActiveTab("hostel")}
-        className={`${tabBase} ${activeTab === "hostel" ? tabActive : tabInactive
-          }`}
-      >
-        Hostel
-      </button>
-
-      <button
+      <motion.button
         onClick={handleReloadClick}
-        className="w-12 flex items-center justify-center bg-blue-500 hover:cursor-pointer text-white text-sm font-medium hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 midnight:bg-blue-800 transition-colors"
+        whileTap={{ scale: 0.88 }}
+        aria-label="Refresh data"
+        className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30 hover:bg-blue-500 transition-colors cursor-pointer"
       >
-        <RefreshCcw className={`w-4 h-4 ${isSpinning ? "animate-spin" : ""}`} />
-      </button>
+        <motion.span
+          animate={isSpinning ? { rotate: 360 } : { rotate: 0 }}
+          transition={isSpinning ? { repeat: Infinity, duration: 0.8, ease: "linear" } : { duration: 0 }}
+          className="block"
+        >
+          <RefreshCcw className="w-4 h-4" />
+        </motion.span>
+      </motion.button>
 
     </div>
   );

@@ -12,7 +12,7 @@ import MessDisplay from "./Hostel/messDisplay";
 import LaundryDisplay from "./Hostel/LaundryDisplay";
 import AttendanceSubTabs from "./attendance/AttendanceSubsTabs";
 import CalendarView from "./attendance/CalendarView";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRef } from "react";
 import LeaveDisplay from "./Hostel/LeaveDisplay";
 import AllGradesDisplay from "./Exams/AllGradesDisplay";
@@ -20,6 +20,20 @@ import { API_BASE } from "./Main";
 import MarksSubTab from "./Exams/MarksSubTab";
 import ScheduleSubTab from "./Exams/ScheduleSubTab";
 import Chepu from "./chepu";
+import { AnimatePresence, motion } from "framer-motion";
+import AttendanceOverview from "../motion/AttendanceOverview";
+
+const TAB_ORDER = ["attendance", "exams", "hostel"];
+const pageVariants = {
+  enter: (d: number) => ({ opacity: 0, x: d * 40 }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: d * -40 }),
+};
+const subVariants = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+};
 
 export default function DashboardContent({
   activeTab,
@@ -302,9 +316,13 @@ export default function DashboardContent({
     }
   };
 
+  const prevTab = useRef(activeTab);
+  const dir = TAB_ORDER.indexOf(activeTab) >= TAB_ORDER.indexOf(prevTab.current) ? 1 : -1;
+  useEffect(() => { prevTab.current = activeTab; }, [activeTab]);
+
   return (
     <div
-      className="w-full max-w-md md:max-w-full mx-auto overflow-hidden"
+      className="w-full max-w-md md:max-w-full mx-auto overflow-x-clip"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -333,7 +351,7 @@ export default function DashboardContent({
         setSettings={setSettings}
       />
 
-      <div className="bg-gray-50 dark:bg-gray-900 midnight:bg-black min-h-screen text-gray-900 dark:text-gray-100 midnight:text-gray-100 transition-colors">
+      <div className="max-w-6xl mx-auto min-h-screen text-gray-900 dark:text-gray-100 midnight:text-gray-100">
         <StatsCards
           attendancePercentage={attendancePercentage}
           ODhoursData={ODhoursData}
@@ -372,15 +390,18 @@ export default function DashboardContent({
           />
         )}
 
+        <AnimatePresence mode="wait" custom={dir} initial={false}>
         {activeTab === "attendance" && attendanceData?.attendance && (
-          <div className="animate-fadeIn">
+          <motion.div key="attendance" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
             <AttendanceSubTabs
               activeSubTab={activeAttendanceSubTab}
               setActiveAttendanceSubTab={setActiveAttendanceSubTab}
             />
 
+            <AnimatePresence mode="wait" initial={false}>
             {activeAttendanceSubTab === "attendance" && (
-              <>
+              <motion.div key="att" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+                <AttendanceOverview attendance={attendanceData.attendance} />
                 <AttendanceTabs
                   data={attendanceData}
                   activeDay={activeDay}
@@ -388,11 +409,11 @@ export default function DashboardContent({
                   calendars={calendarData.calendars}
                   decimalValues={settings.decimalValues}
                 />
-              </>
+              </motion.div>
             )}
 
             {activeAttendanceSubTab === "calendar" && (
-              <>
+              <motion.div key="cal" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
                 <CalendarView
                   calendars={calendarData.calendars}
                   calendarType={settings.calendarType}
@@ -402,34 +423,44 @@ export default function DashboardContent({
                   calendarType={settings.calendarType}
                   handleCalendarFetch={handleCalendarFetch}
                 />
-              </>
+              </motion.div>
             )}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {activeTab === "exams" && marksData && (
-          <div className="animate-fadeIn">
+          <motion.div key="exams" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
             <ExamsSubTabs
               activeSubTab={activeSubTab}
               setActiveSubTab={setActiveSubTab}
             />
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={activeSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
             {activeSubTab === "marks" && <MarksSubTab data={marksData} moodleData={moodleData} handleFetchMoodle={handleFetchMoodle} setMoodleData={setMoodleData} IDs={IDs} />}
             {activeSubTab === "schedule" && <ScheduleSubTab data={ScheduleData} handleScheduleFetch={handleScheduleFetch} />}
             {activeSubTab === "grades" && <AllGradesDisplay data={allGradesData} handleAllGradesFetch={handleAllGradesFetch} CGPA={marksData.cgpa} attendance={attendanceData.attendance} />}
-          </div>
+            </motion.div>
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {activeTab === "hostel" && (
-          <div className="animate-fadeIn">
+          <motion.div key="hostel" custom={dir} variants={pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
             <HostelSubTabs
               HostelActiveSubTab={HostelActiveSubTab}
               setHostelActiveSubTab={setHostelActiveSubTab}
             />
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={HostelActiveSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
             {HostelActiveSubTab === "mess" && <MessDisplay hostelData={hostelData} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
             {HostelActiveSubTab === "laundry" && <LaundryDisplay hostelData={hostelData} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
             {HostelActiveSubTab === "leave" && <LeaveDisplay leaveData={hostelData.leaveHistory} handleHostelDetailsFetch={handleHostelDetailsFetch} />}
-          </div>
+            </motion.div>
+            </AnimatePresence>
+          </motion.div>
         )}
+        </AnimatePresence>
         <Chepu />
       </div>
     </div>

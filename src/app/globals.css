@@ -9,6 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -190,3 +191,73 @@
 .animate-fadeIn {
   animation: fadeIn 0.25s ease-out;
 }
+
+/* ───────────────────────── Remix motion layer ───────────────────────── */
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+h1, h2, .font-display { font-family: var(--font-display), var(--font-geist-sans), sans-serif; letter-spacing: -0.02em; }
+
+
+/* Every overlay modal in the app: fade the scrim, spring the panel in */
+.fixed.inset-0.z-50 {
+  animation: overlayIn 0.28s ease-out both;
+}
+.fixed.inset-0.z-50 > div {
+  animation: panelIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes overlayIn {
+  from { opacity: 0; backdrop-filter: blur(0); }
+  to { opacity: 1; }
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* What-if slider */
+.whatif-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #94a3b8 50%, #22c55e 100%);
+  outline: none;
+  cursor: pointer;
+}
+.whatif-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #3b82f6;
+  box-shadow: 0 0 0 6px rgb(59 130 246 / 0.18), 0 4px 10px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.whatif-range:active::-webkit-slider-thumb { transform: scale(1.18); box-shadow: 0 0 0 10px rgb(59 130 246 / 0.22); }
+.whatif-range::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 3px solid #3b82f6;
+}
+
+/* Light theme scrollbars */
+html:not(.dark):not(.midnight) * { scrollbar-color: #cbd5e1 transparent; }
+
+/* Skeleton shimmer */
+.shimmer {
+  background: linear-gradient(90deg, rgb(148 163 184 / 0.12) 25%, rgb(148 163 184 / 0.28) 37%, rgb(148 163 184 / 0.12) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fixed.inset-0.z-50, .fixed.inset-0.z-50 > div, .shimmer { animation: none !important; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
