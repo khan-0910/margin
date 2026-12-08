@@ -136,10 +136,6 @@ export default function LoginForm({
           </button>
         </motion.div>
       </div>
-
-      <motion.p {...rise(3)} className="relative mt-12 max-w-[380px] text-center text-xs leading-5 text-ink-3">
-        Not affiliated with VIT. Sign-in is relayed to VTOP through the UniCC server.
-      </motion.p>
     </div>
   );
 }
