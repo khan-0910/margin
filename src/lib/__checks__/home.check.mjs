@@ -1,6 +1,6 @@
 // Run: node src/lib/__checks__/home.check.mjs
 import assert from "node:assert/strict";
-import { safeSkips, bunkBudget, nextExam, classesOn, holidaySet, dayKey, dayOrderMap, timetableDay, weekPlan, attendanceStreak, gradeNeeded, classStatus, lastPosted } from "../home.ts";
+import { safeSkips, bunkBudget, nextExam, classesOn, holidaySet, dayKey, dayOrderMap, timetableDay, weekPlan, attendanceStreak, gradeNeeded, classStatus, lastPosted, parseDate } from "../home.ts";
 
 const slotMap = {
   MON: { A1: { time: "8:00-8:50" }, L1: { time: "8:00-8:50" }, L2: { time: "8:50-9:40" } },
@@ -201,4 +201,9 @@ assert.equal(classStatus(cs, new Date(2025, 11, 11)), null);
 assert.equal(classStatus({}, new Date()), null);
 assert.equal(lastPosted([cs, { viewLink: [{ date: "02-Dec-2025" }] }, {}]), +new Date(2025, 11, 10));
 assert.equal(lastPosted(undefined), 0);
+// numeric months, as VTOP sends them for some students
+assert.equal(+parseDate("07-12-2026"), +new Date(2026, 11, 7));
+assert.equal(+parseDate("15-Dec-2025"), +new Date(2025, 11, 15));
+assert.equal(classStatus({ viewLink: [{ date: "02-12-2026", status: "Absent" }] }, new Date(2026, 11, 2)), "absent");
+assert.equal(parseDate("garbage"), null);
 console.log("home checks passed");

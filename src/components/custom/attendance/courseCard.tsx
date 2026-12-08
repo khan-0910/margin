@@ -3,6 +3,7 @@
 import AttendanceRing, { statusTone } from "../../motion/AttendanceRing"
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
+import { parseDate } from "@/lib/home"
 
 const titleCase = (t?: string) => (t || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 
@@ -98,18 +99,7 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
                     />
                 )}
             </div>
-            {bar && (
-                <div className="relative mt-3 h-2 rounded-full bg-surface-2">
-                    <motion.div
-                        className={`h-full rounded-full ${statusTone(pct).fill}`}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(pct, 100)}%` }}
-                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-                    />
-                    {/* 75% line */}
-                    <span className="absolute -inset-y-1 left-3/4 w-px bg-ink-3/60" />
-                </div>
-            )}
+            {bar && <HistoryBar a={a} pct={pct} />}
 
             <div className={`${bar ? "mt-3" : "mt-5"} flex flex-wrap items-center justify-between gap-2`}>
                 {advice && <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${advice.cls}`}>{advice.text}</span>}
@@ -117,4 +107,56 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
             </div>
         </motion.button>
     );
+}
+
+const TICK = { present: "bg-mint-mid", absent: "bg-rose-mid", od: "bg-sky-mid" }
+
+/** One tick per class VTOP logged, oldest first, so the bar shows when you missed, not just how much */
+function HistoryBar({ a, pct }) {
+    const log = (Array.isArray(a.viewLink) ? a.viewLink : [])
+        .map((v) => {
+            const s = String(v?.status || "")
+            return { date: parseDate(v?.date), kind: /absent/i.test(s) ? "absent" : /duty|\bod\b/i.test(s) ? "od" : "present" }
+        })
+        .filter((v) => v.date)
+        .sort((x, y) => +x.date - +y.date)
+    // VTOP may log only recent classes: older ones fill in front, dimmed, so the bar still matches the totals
+    const total = Number(a.totalClasses) || 0
+    const missing = Math.max(0, total - log.length)
+    const wentMissing = Math.min(missing, Math.max(0, (Number(a.attendedClasses) || 0) - log.filter((l) => l.kind !== "absent").length))
+    const ticks = [
+        ...Array.from({ length: missing }, (_, k) => ({ date: null, kind: k < wentMissing ? "present" : "absent", old: true })),
+        ...log,
+    ]
+
+    // no log yet: plain fill bar
+    if (!ticks.length) return (
+        <div className="relative mt-3 h-2 rounded-full bg-surface-2">
+            <motion.div className={`h-full rounded-full ${statusTone(pct).fill}`} initial={{ width: 0 }} animate={{ width: `${Math.min(pct, 100)}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+        </div>
+    )
+
+    const step = Math.min(0.03, 0.6 / ticks.length)
+    return (
+        <div className={`relative mt-3 flex h-3 items-end overflow-hidden ${ticks.length > 40 ? "gap-px" : "gap-[2px]"}`} aria-label={`${a.attendedClasses} of ${total} classes attended`}>
+            {ticks.map((l, k) => (
+                <motion.span
+                    key={k}
+                    title={`${l.date ? l.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Earlier"} · ${l.kind === "od" ? "On duty" : l.kind === "absent" ? "Absent" : "Present"}`}
+                    className={`h-full min-w-0 flex-1 origin-bottom rounded-[2px] ${TICK[l.kind]} ${l.old ? "opacity-45" : ""}`}
+                    initial={{ scaleY: 0, opacity: 0 }}
+                    animate={{ scaleY: 1, opacity: 1 }}
+                    transition={{ delay: 0.1 + k * step, type: "spring", stiffness: 500, damping: 22 }}
+                />
+            ))}
+            {/* one light sweep once the ticks land */}
+            <motion.span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 w-10 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                initial={{ left: "-15%" }}
+                animate={{ left: "110%" }}
+                transition={{ delay: 0.2 + ticks.length * step, duration: 0.9, ease: "easeInOut" }}
+            />
+        </div>
+    )
 }

@@ -132,9 +132,10 @@ export function bunkBudget(attendance: any[], slotMap: SlotMap, now: Date, holid
   };
 }
 
-const parseDate = (s: string) => {
+// "15-Dec-2025" or "07-12-2026" (VTOP uses both)
+export const parseDate = (s: string) => {
   const [d, mon, y] = String(s).split(/[-/]/);
-  const m = MONTHS.findIndex((x) => String(mon).toLowerCase().startsWith(x));
+  const m = /^\d+$/.test(mon) ? Number(mon) - 1 : MONTHS.findIndex((x) => String(mon).toLowerCase().startsWith(x));
   return m < 0 ? null : new Date(Number(y), m, Number(d));
 };
 
