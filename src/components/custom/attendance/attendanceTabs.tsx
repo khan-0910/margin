@@ -163,8 +163,8 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
   const quietBtn = "inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface-1 px-3 text-sm text-ink-1 transition-colors duration-150 hover:bg-surface-2 cursor-pointer";
 
   return (
-    <div className="grid gap-4">
-      <div className="mt-4">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="mt-4 min-w-0">
         <OverallAttendancePredictor
           attendanceData={data.attendance}
           analyzeCalendars={results}

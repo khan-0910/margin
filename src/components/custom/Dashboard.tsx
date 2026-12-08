@@ -1,6 +1,7 @@
 "use client";
 import NavigationTabs from "./header/NavigationTabs";
 import BentoHome from "./BentoHome";
+import { GradeNeededCard, MarksStats, ODCard, StreakCard } from "./Insights";
 import ODHoursModal from "./ODHoursModal";
 import GradesModal from "./Exams/GradesModal";
 import AttendanceTabs from "./attendance/attendanceTabs";
@@ -374,17 +375,8 @@ export default function DashboardContent({
             <BentoHome
               attendance={attendanceData.attendance}
               attendancePercentage={attendancePercentage}
-              marksData={marksData}
-              ODhoursData={ODhoursData}
               hostelData={hostelData}
-              CGPAHidden={settings.CGPAHidden}
-              setCGPAHidden={(val: boolean) => {
-                setSettings(prev => ({ ...prev, CGPAHidden: val }))
-                localStorage.setItem("settings", JSON.stringify({ ...settings, CGPAHidden: val }))
-              }}
               setActiveTab={setActiveTab}
-              setODhoursIsOpen={setODhoursIsOpen}
-              setGradesDisplayIsOpen={setGradesDisplayIsOpen}
               ScheduleData={ScheduleData}
               setActiveSubTab={setActiveSubTab}
               calendars={calendarData?.calendars}
@@ -409,6 +401,10 @@ export default function DashboardContent({
                   calendars={calendarData.calendars}
                   decimalValues={settings.decimalValues}
                 />
+                <div className="mt-4 grid grid-cols-1 gap-3 px-3 sm:grid-cols-3 md:px-0">
+                  <div className="min-w-0 sm:col-span-2"><StreakCard attendance={attendanceData.attendance} /></div>
+                  <ODCard ODhoursData={ODhoursData} setODhoursIsOpen={setODhoursIsOpen} />
+                </div>
               </motion.div>
             )}
 
@@ -437,7 +433,21 @@ export default function DashboardContent({
             />
             <AnimatePresence mode="wait" initial={false}>
             <motion.div key={activeSubTab} variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-            {activeSubTab === "marks" && <MarksSubTab data={marksData} moodleData={moodleData} handleFetchMoodle={handleFetchMoodle} setMoodleData={setMoodleData} IDs={IDs} />}
+            {activeSubTab === "marks" && (
+              <>
+                <MarksStats
+                  marksData={marksData}
+                  CGPAHidden={settings.CGPAHidden}
+                  setCGPAHidden={(val: boolean) => {
+                    setSettings(prev => ({ ...prev, CGPAHidden: val }))
+                    localStorage.setItem("settings", JSON.stringify({ ...settings, CGPAHidden: val }))
+                  }}
+                  setGradesDisplayIsOpen={setGradesDisplayIsOpen}
+                />
+                <GradeNeededCard marksData={marksData} />
+                <MarksSubTab data={marksData} moodleData={moodleData} handleFetchMoodle={handleFetchMoodle} setMoodleData={setMoodleData} IDs={IDs} />
+              </>
+            )}
             {activeSubTab === "schedule" && <ScheduleSubTab data={ScheduleData} handleScheduleFetch={handleScheduleFetch} />}
             {activeSubTab === "grades" && <AllGradesDisplay data={allGradesData} handleAllGradesFetch={handleAllGradesFetch} CGPA={marksData.cgpa} attendance={attendanceData.attendance} />}
             </motion.div>

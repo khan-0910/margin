@@ -206,7 +206,7 @@ export default function OverallAttendancePredictor({
   const changed = Object.keys(dateStates).length > 0;
 
   const buttonOptions = [impDates.cat1Date > new Date() ? "CAT1" : null, impDates.cat2Date > new Date() ? "CAT2" : null, impDates.lidLabDate > new Date() || impDates.lidTheoryDate > new Date() ? "LID" : null].filter(Boolean);
-  const LABEL = { CAT1: "Till CAT I", CAT2: "Till CAT II", LID: "Till last day" };
+  const LABEL = { CAT1: "CAT I", CAT2: "CAT II", LID: "Last day" };
   const STATE = [
     { label: "Attending", cls: "bg-surface-2 text-ink-1 hover:bg-mint hover:text-mint-ink" },
     { label: "Not attending", cls: "bg-rose text-rose-ink" },
@@ -230,11 +230,14 @@ export default function OverallAttendancePredictor({
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {buttonOptions.length > 1 ? (
-          <SegmentedTabs size="sm" value={mode} onChange={setMode} options={buttonOptions.map((t) => ({ value: t, label: LABEL[t] }))} />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="text-xs font-semibold text-ink-3">Till</span>
+            <SegmentedTabs size="sm" value={mode} onChange={setMode} options={buttonOptions.map((t) => ({ value: t, label: LABEL[t] }))} />
+          </div>
         ) : <span />}
         <div className="flex items-center gap-1">
           <button className={smallBtn} disabled={monthIdx === 0} onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}>Prev</button>
-          <p className="min-w-[110px] text-center text-sm font-bold capitalize text-ink-1">{(currentMonth || "").toLowerCase()}</p>
+          <p className="min-w-[88px] text-center text-sm font-bold capitalize text-ink-1">{(currentMonth || "").toLowerCase()}</p>
           <button className={smallBtn} disabled={monthIdx >= monthsAvailable.length - 1} onClick={() => setMonthIdx((i) => Math.min(monthsAvailable.length - 1, i + 1))}>Next</button>
           <button className={smallBtn} disabled={!changed} onClick={resetSelected}>Reset</button>
         </div>
@@ -255,7 +258,7 @@ export default function OverallAttendancePredictor({
                 whileTap={{ scale: 0.92 }}
                 onClick={() => toggleDate(d.date)}
                 title={STATE[state].label}
-                className={`flex flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-500" : ""}`}
+                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-500" : ""}`}
               >
                 <span className="text-base font-bold tabular-nums">{d.date.getDate()}</span>
                 <span className="text-[10px] font-semibold opacity-70">{d.date.toLocaleDateString("en-US", { weekday: "short" })}</span>
