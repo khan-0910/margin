@@ -14,16 +14,20 @@ export default function AttendanceRing({
   size = 104,
   stroke = 9,
   delay = 0,
+  color: colorOverride,
+  children,
 }: {
   percent: number;
   label?: number | string;
   size?: number;
   stroke?: number;
   delay?: number;
+  color?: string;
+  children?: React.ReactNode;
 }) {
   const p = Math.max(0, Math.min(100, Number(percent) || 0));
   const r = (size - stroke) / 2;
-  const color = attendanceColor(p);
+  const color = colorOverride ?? attendanceColor(p);
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -51,7 +55,7 @@ export default function AttendanceRing({
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center text-lg font-bold text-gray-900 dark:text-gray-100 midnight:text-gray-100">
-        <AnimatedNumber value={label ?? p} suffix="%" />
+        {children ?? <AnimatedNumber value={label ?? p} suffix="%" />}
       </div>
     </div>
   );

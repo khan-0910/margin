@@ -18,7 +18,6 @@ export default function GlowCard({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const light = mounted && resolvedTheme === "light";
-  const surface = !mounted ? undefined : light ? "#ffffff" : resolvedTheme === "midnight" ? "#0a0a0a" : "#1e293b";
 
   return (
     <SpotlightCard
@@ -28,8 +27,7 @@ export default function GlowCard({
       intensity={light ? 0.12 : 0.18}
       spotlightSize={260}
       borderGlow={0.8}
-      className={className}
-      style={surface ? ({ "--spotlight-card-surface": surface } as React.CSSProperties) : undefined}
+      className={`[--glow-surface:#ffffff] dark:[--glow-surface:#1e293b] midnight:[--glow-surface:#0a0a0a] border border-gray-200/80 dark:border-transparent midnight:border-transparent ${className}`}
       {...rest}
     >
       {children}

@@ -621,10 +621,22 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 midnight:bg-black">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-t-transparent border-gray-500"></div>
-          <p className="text-gray-600 dark:text-gray-300">Loading app...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#04060d]">
+        <div className="flex flex-col items-center gap-5">
+          <motion.div
+            className="h-14 w-14 rounded-2xl p-[1.5px] bg-gradient-to-br from-blue-400 via-violet-500 to-cyan-400"
+            animate={{ rotate: [0, 90, 180, 270, 360], borderRadius: ["16px", "28px", "16px", "28px", "16px"] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <div className="h-full w-full rounded-[inherit] bg-[#070b17]" />
+          </motion.div>
+          <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-400 to-violet-400"
+              animate={{ x: ["-100%", "300%"] }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
         </div>
       </div>
     );
@@ -706,9 +718,16 @@ export default function LoginPage() {
           {isOffline && <div className="top-0 left-0 w-full bg-yellow-500 text-black text-center py-2 font-medium">
             ⚠️ You’re currently offline. Some features may not work.
           </div>}
-          {demoMode && <div className="top-0 left-0 w-full bg-blue-500 text-white text-center py-2 font-medium">
-            ℹ️ You are in Demo Mode. Data shown is for demonstration purposes only.
-          </div>}
+          {demoMode && <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full flex justify-center py-1.5 bg-gradient-to-r from-blue-600/0 via-blue-600/15 to-blue-600/0 text-xs font-medium text-blue-600 dark:text-blue-300 midnight:text-blue-300"
+          >
+            <span className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
+              Demo mode · sample data
+            </span>
+          </motion.div>}
           <DashboardContent
             activeTab={activeTab}
             setActiveTab={setActiveTab}

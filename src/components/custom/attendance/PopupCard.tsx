@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState, useMemo } from "react";
+import AttendanceTrend from "../../motion/AttendanceTrend";
+import AttendanceRing from "../../motion/AttendanceRing";
 import { Building2, Clock, ChevronDown, ChevronUp } from "lucide-react"
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar"
 import { Button } from "@/components/ui/button";
@@ -94,7 +96,7 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
 
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
-            <div className="bg-gray-100 dark:bg-gray-800 midnight:bg-black rounded-2xl shadow-2xl p-5 w-[90%] max-w-md relative max-h-[90vh] overflow-hidden flex flex-col overflow-y-auto">
+            <div data-lenis-prevent className="bg-gray-50 dark:bg-slate-800 midnight:bg-[#070707] border border-gray-200 dark:border-slate-700/60 midnight:border-gray-800 rounded-3xl shadow-2xl p-5 w-[92%] max-w-md relative max-h-[90vh] overflow-hidden flex flex-col overflow-y-auto">
                 <Button
                     variant="ghost"
                     size="icon"
@@ -110,7 +112,7 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                     <div className="flex justify-between items-start gap-4">
                         <div className="flex flex-col gap-2 flex-grow">
                             <div className="p-0">
-                                <div className="text-base font-semibold text-gray-800 dark:text-gray-100 midnight:text-gray-100">
+                                <div className="font-display text-lg font-semibold pr-8 text-gray-800 dark:text-gray-100 midnight:text-gray-100">
                                     {a.courseTitle}
                                 </div>
                                 <p className="text-sm text-gray-500 dark:text-gray-400 midnight:text-gray-400">
@@ -139,22 +141,12 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                             </div>
                         </div>
 
-                        <div className="w-24 h-24 flex-shrink-0 flex flex-col items-center justify-center">
-                            <CircularProgressbar
-                                value={a.attendancePercentage}
-                                text={`${!decimalValues ? a.attendancePercentage : (a.attendedClasses/a.totalClasses * 100).toFixed(1)}%`}
-                                styles={buildStyles({
-                                    pathColor:
-                                        a.attendancePercentage < 75
-                                            ? "#EF4444"
-                                            : a.attendancePercentage < 85
-                                                ? "#FACC15"
-                                                : "#2df04aff",
-                                    textColor: "currentColor",
-                                    trailColor: "#a3c6f0ff",
-                                    strokeLinecap: "round",
-                                    pathTransitionDuration: 0.5,
-                                })}
+                        <div className="flex-shrink-0 flex flex-col items-center justify-center">
+                            <AttendanceRing
+                                percent={Number(a.attendancePercentage) || 0}
+                                label={!decimalValues ? a.attendancePercentage : (a.totalClasses ? (a.attendedClasses / a.totalClasses * 100).toFixed(1) : 0)}
+                                size={88}
+                                stroke={8}
                             />
                             <p className="text-center text-xs font-semibold mt-1 text-gray-700 dark:text-gray-300 midnight:text-gray-300">
                                 Attendance
@@ -264,6 +256,8 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                     ) : null}
 
                 </div>
+
+                {Array.isArray(a.viewLink) && <AttendanceTrend entries={a.viewLink} />}
 
                 <div className="flex-1 pr-1 mt-2">
                     <ul className="list-disc list-inside text-xs space-y-1">

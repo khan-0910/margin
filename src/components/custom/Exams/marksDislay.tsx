@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
+import AttendanceRing from "../../motion/AttendanceRing";
+import AnimatedNumber from "../../motion/AnimatedNumber";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { API_BASE } from "../Main";
 
@@ -85,7 +87,7 @@ export default function MarksDisplay({ data }) {
       </h1>
 
       {/* Grid for cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {data.courses.map((course, idx) => {
           const labCourse =
             course.courseType === "Embedded Theory"
@@ -106,9 +108,12 @@ export default function MarksDisplay({ data }) {
           );
 
           return (
-            <div
+            <motion.div
               key={idx}
-              className="p-4 rounded-lg shadow bg-white dark:bg-slate-800 midnight:bg-black midnight:outline midnight:outline-1 midnight:outline-gray-800 cursor-pointer"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05, type: "spring", stiffness: 260, damping: 26 }}
+              className="p-4 rounded-2xl border border-gray-200/80 dark:border-slate-700/60 midnight:border-gray-800 bg-white dark:bg-slate-800 midnight:bg-[#0a0a0a] shadow-sm hover:shadow-lg hover:shadow-blue-500/5 transition-shadow cursor-pointer"
               onClick={() => toggleCourse(course.slNo)}
             >
               <div className="flex justify-between items-center">
@@ -122,21 +127,19 @@ export default function MarksDisplay({ data }) {
                   </div>
                 </div>
 
-                <div className="w-20 h-20 flex-shrink-0 flex flex-col items-center justify-center ml-4">
-                  <CircularProgressbar
-                    value={(totals.weighted / totals.weightPercent) * 100 || 0}
-                    text={`${formatNumber(totals.weighted)}/${formatNumber(
-                      totals.weightPercent
-                    )}`}
-                    styles={buildStyles({
-                      pathColor: "#00ff11ff",
-                      textColor: "currentColor",
-                      trailColor: "#E5E7EB",
-                      strokeLinecap: "round",
-                      textSize: "1.2em",
-                      pathTransitionDuration: 0.5,
-                    })}
-                  />
+                <div className="flex-shrink-0 flex flex-col items-center justify-center ml-4">
+                  <AttendanceRing
+                    percent={((totals.weighted / totals.weightPercent) * 100 || 0)}
+                    size={76}
+                    stroke={7}
+                    color={((totals.weighted / totals.weightPercent) * 100 || 0) >= 80 ? "#22c55e" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 60 ? "#3b82f6" : ((totals.weighted / totals.weightPercent) * 100 || 0) >= 40 ? "#f59e0b" : "#ef4444"}
+                    delay={idx * 0.05}
+                  >
+                    <span className="text-[11px] leading-tight text-center tabular-nums">
+                      <AnimatedNumber value={Number(formatNumber(totals.weighted)) || 0} />
+                      <span className="block text-[9px] font-medium text-gray-400">/ {formatNumber(totals.weightPercent)}</span>
+                    </span>
+                  </AttendanceRing>
                 </div>
               </div>
 
@@ -151,7 +154,7 @@ export default function MarksDisplay({ data }) {
                   onClose={() => setOpenCourse(null)}
                 />
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>
