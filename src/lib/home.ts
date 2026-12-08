@@ -185,7 +185,7 @@ export function weekPlan(attendance: any[], slotMap: SlotMap, now: Date, holiday
       holiday,
       isToday: dayKey(date) === dayKey(now),
       past: date < new Date(now.getFullYear(), now.getMonth(), now.getDate()),
-      classes: holiday ? [] : classesOn(attendance.filter((c) => Number(c.totalClasses) > 0), slotMap, runsAs),
+      classes: holiday ? [] : classesOn(attendance, slotMap, runsAs),
     };
   });
 }

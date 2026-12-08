@@ -64,6 +64,8 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
   const overall = parseFloat(String(attendancePercentage?.percentage ?? 0)) || 0;
   const [att, held] = String(attendancePercentage?.str || "0/0").split("/").map(Number);
   const pctOf = (c: any) => (Number(c.attendedClasses) / Number(c.totalClasses)) * 100;
+  // a course with no class held yet still runs; it just has no % to colour by
+  const fillOf = (c: any) => (Number(c.totalClasses) > 0 ? statusTone(pctOf(c)).fill : "bg-ink-3/40");
 
   const slotMap = (config as any).slotMap;
   const { holidays, order } = useMemo(() => {
@@ -72,14 +74,14 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
   }, [calendars]);
   const holidayToday = holidays.has(dayKey(now));
   const runsAs = timetableDay(now, order);
-  const today = useMemo(() => (holidayToday ? [] : classesOn(courses, slotMap, runsAs)), [attendance, runsAs, holidayToday]);
+  const today = useMemo(() => (holidayToday ? [] : classesOn(attendance || [], slotMap, runsAs)), [attendance, runsAs, holidayToday]);
   const budget = useMemo(() => bunkBudget(courses, slotMap, now, holidays, order), [attendance, nowMin, holidays, order]);
   const exam = useMemo(() => nextExam(ScheduleData?.Schedule, now), [ScheduleData, nowMin]);
   const hasSchedule = !!ScheduleData?.Schedule && Object.values(ScheduleData.Schedule).some((l: any) => l?.length);
   const live = today.find((c: any) => c.start <= nowMin && nowMin < c.end);
   const next = live || today.find((c: any) => c.start > nowMin);
   const laterCount = today.filter((c: any) => c.start > nowMin).length - (live ? 0 : next ? 1 : 0);
-  const week = useMemo(() => weekPlan(courses, slotMap, now, holidays, order), [attendance, now.getDate(), holidays, order]);
+  const week = useMemo(() => weekPlan(attendance || [], slotMap, now, holidays, order), [attendance, now.getDate(), holidays, order]);
   // ended class -> status; no record while VTOP has posted later days means it did not run
   const posted = useMemo(() => lastPosted(courses), [attendance]);
   const happened = (c: any, d: { date: Date }) => STATUS[classStatus(c, d.date) || (+d.date < posted ? "none" : "pending")];
@@ -215,7 +217,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                     {d.holiday ? (
                       <span className="text-[10px] font-semibold text-ink-3">Off</span>
                     ) : (
-                      d.classes.map((c: any, j: number) => <span key={j} className={`h-1.5 w-1.5 rounded-full ${ended(c, d) ? happened(c, d).dot : statusTone(pctOf(c)).fill}`} />)
+                      d.classes.map((c: any, j: number) => <span key={j} className={`h-1.5 w-1.5 rounded-full ${ended(c, d) ? happened(c, d).dot : fillOf(c)}`} />)
                     )}
                   </span>
                   {d.runsAs !== d.date.getDay() && !d.holiday && <span className="text-[9px] font-semibold leading-none text-ink-3">as {DAY_NAMES[d.runsAs].slice(0, 3)}</span>}
@@ -234,7 +236,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                   const on = week[shownDay].isToday && c.start <= nowMin && nowMin < c.end;
                   return (
                     <li key={j} className={`flex items-center gap-2.5 py-2 text-[13px] ${st && (st === STATUS.none || st === STATUS.pending) ? "opacity-60" : ""} ${on ? "neon-live -mx-2 my-1 rounded-xl px-2" : ""}`}>
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${st ? st.dot : statusTone(pctOf(c)).fill}`} />
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${st ? st.dot : fillOf(c)}`} />
                       <span className="w-[84px] shrink-0 font-semibold text-ink-2 tabular-nums">
                         {clock(c.start)}–{clock(c.end)}
                       </span>
@@ -246,7 +248,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                       {st ? (
                         <span className={`shrink-0 text-xs font-semibold ${st.text}`}>{st.label}</span>
                       ) : (
-                        <span className="shrink-0 font-semibold text-ink-2 tabular-nums">{pctOf(c).toFixed(0)}%</span>
+                        <span className="shrink-0 font-semibold text-ink-2 tabular-nums">{Number(c.totalClasses) > 0 ? `${pctOf(c).toFixed(0)}%` : "New"}</span>
                       )}
                     </li>
                   );

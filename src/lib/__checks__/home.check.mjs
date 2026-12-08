@@ -119,8 +119,8 @@ assert.equal(b.courses.find((x) => x.courseCode === "T").sessions, 3);
 let w = weekPlan(att, slotMap, new Date(2026, 11, 8, 10));
 assert.deepEqual(w.map((d) => d.date.getDate()), [7, 8, 9, 10, 11, 12]);
 assert.equal(w[1].isToday, true); assert.equal(w[0].past, true); assert.equal(w[2].past, false);
-assert.equal(w[0].classes.length, 2); // T A1 + L lab merged
-assert.ok(w[0].classes.every((c) => c.courseCode !== "Z")); // no classes held -> hidden
+assert.equal(w[0].classes.length, 3); // T A1 + L lab merged + Z
+assert.ok(w[0].classes.some((c) => c.courseCode === "Z")); // no class held yet still shows (new semester)
 // Sunday looks at the coming week
 w = weekPlan(att, slotMap, new Date(2026, 11, 13, 10));
 assert.deepEqual(w.map((d) => d.date.getDate()), [14, 15, 16, 17, 18, 19]);

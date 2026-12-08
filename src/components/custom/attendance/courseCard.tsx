@@ -89,7 +89,7 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
                     </p>
                 </div>
                 {bar ? (
-                    <p className={`shrink-0 text-xl font-extrabold tabular-nums ${statusTone(pct).text}`}>{!decimalValues ? a.attendancePercentage : pct.toFixed(1)}%</p>
+                    <p className={`shrink-0 text-xl font-extrabold tabular-nums ${total ? statusTone(pct).text : "text-ink-3"}`}>{!total ? "New" : `${!decimalValues ? a.attendancePercentage : pct.toFixed(1)}%`}</p>
                 ) : (
                     <AttendanceRing
                         percent={Number(a.attendancePercentage) || 0}
