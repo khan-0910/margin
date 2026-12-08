@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import SegmentedTabs from "../../motion/SegmentedTabs";
 import { statusTone } from "../../motion/AttendanceRing";
+import AnimatedNumber from "../../motion/AnimatedNumber";
 
 export default function OverallAttendancePredictor({
   attendanceData,
@@ -223,7 +224,7 @@ export default function OverallAttendancePredictor({
         </div>
         <div className="text-right">
           <p className="text-xs font-semibold text-ink-3">Overall {changed ? "after this" : "if you attend all"}</p>
-          <p className={`text-3xl font-extrabold tabular-nums ${statusTone(overallAvg).text}`}>{overallAvg.toFixed(1)}%</p>
+          <p className={`text-3xl font-extrabold tabular-nums ${statusTone(overallAvg).text}`}><AnimatedNumber value={overallAvg} decimals={1} duration={0.35} suffix="%" /></p>
           <p className="text-xs text-ink-3 tabular-nums">now {nowAvg.toFixed(1)}%</p>
         </div>
       </div>
@@ -237,7 +238,7 @@ export default function OverallAttendancePredictor({
         ) : <span />}
         <div className="flex items-center gap-1">
           <button className={smallBtn} disabled={monthIdx === 0} onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}>Prev</button>
-          <p className="min-w-[88px] text-center text-sm font-bold capitalize text-ink-1">{(currentMonth || "").toLowerCase()}</p>
+          <p className="min-w-[88px] whitespace-nowrap text-center text-sm font-bold capitalize text-ink-1">{(currentMonth || "").toLowerCase()}</p>
           <button className={smallBtn} disabled={monthIdx >= monthsAvailable.length - 1} onClick={() => setMonthIdx((i) => Math.min(monthsAvailable.length - 1, i + 1))}>Next</button>
           <button className={smallBtn} disabled={!changed} onClick={resetSelected}>Reset</button>
         </div>
@@ -256,6 +257,8 @@ export default function OverallAttendancePredictor({
                 key={time}
                 type="button"
                 whileTap={{ scale: 0.92 }}
+                animate={{ scale: state === 1 ? 1.05 : 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 28 }}
                 onClick={() => toggleDate(d.date)}
                 title={STATE[state].label}
                 className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-500" : ""}`}
@@ -277,29 +280,39 @@ export default function OverallAttendancePredictor({
         ))}
       </div>
 
-      <ul className="mt-6 space-y-3">
-        {predictions.map((p) => {
-          const pct = Number(p.predictedPercent) || 0;
-          const now = p.totalClasses ? (p.attendedClasses / p.totalClasses) * 100 : 0;
-          const t = statusTone(pct);
-          return (
-            <li key={p.courseCode + p.slotName}>
-              <div className="flex items-baseline justify-between gap-4 text-sm">
-                <span className="truncate text-ink-1">{p.courseTitle}{p.courseCode?.endsWith("(L)") && <span className="ml-2 text-xs text-ink-3">Lab</span>}</span>
-                <span className="shrink-0 tabular-nums">
-                  <span className="text-ink-3">{p.predictedAttended}/{p.predictedTotal}</span>
-                  <span className={`ml-2 font-bold ${t.text}`}>{pct.toFixed(1)}%</span>
+      {/* compact list like UniCC: course, count, prediction, change */}
+      <div data-scrollable className="mt-5 max-h-72 overflow-y-auto rounded-xl bg-surface-2/50 px-3">
+        <ul className="divide-y divide-line">
+          {predictions.map((p, k) => {
+            const pct = Number(p.predictedPercent) || 0;
+            const now = p.totalClasses ? (p.attendedClasses / p.totalClasses) * 100 : 0;
+            const diff = pct - now;
+            const t = statusTone(pct);
+            return (
+              <motion.li
+                key={p.courseCode + p.slotName}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: k * 0.03, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center gap-2.5 py-2.5 text-sm"
+              >
+                <motion.span layout className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${t.fill}`} />
+                <span className="min-w-0 flex-1 truncate text-ink-1">
+                  {p.courseTitle}
+                  {String(p.slotName).startsWith("L") && !/lab/i.test(p.courseTitle) && <span className="ml-1.5 text-xs text-ink-3">Lab</span>}
                 </span>
-              </div>
-              <div className="relative mt-1.5 h-2 rounded-[4px] bg-surface-2">
-                <div className="absolute inset-y-0 left-0 rounded-[4px] border border-dashed border-ink-3/50" style={{ width: `${Math.min(now, 100)}%` }} />
-                <motion.div className={`absolute inset-y-0 left-0 rounded-[4px] ${t.fill}`} animate={{ width: `${Math.min(pct, 100)}%` }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} />
-                <span className="absolute -inset-y-1 w-px bg-ink-3/50" style={{ left: "75%" }} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <span className="hidden shrink-0 text-xs text-ink-3 tabular-nums sm:inline">{p.predictedAttended}/{p.predictedTotal}</span>
+                <span className={`w-[52px] shrink-0 text-right font-bold tabular-nums transition-colors ${t.text}`}>
+                  <AnimatedNumber value={pct} decimals={1} duration={0.35} suffix="%" />
+                </span>
+                <span className={`w-9 shrink-0 text-right text-[11px] font-semibold tabular-nums ${diff < -0.05 ? "text-rose-ink" : diff > 0.05 ? "text-mint-ink" : "text-ink-3"}`}>
+                  {Math.abs(diff) < 0.05 ? "–" : `${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(1)}`}
+                </span>
+              </motion.li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

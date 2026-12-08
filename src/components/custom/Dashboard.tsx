@@ -21,7 +21,6 @@ import { API_BASE } from "./Main";
 import MarksSubTab from "./Exams/MarksSubTab";
 import ScheduleSubTab from "./Exams/ScheduleSubTab";
 import { AnimatePresence, motion } from "framer-motion";
-import AttendanceOverview from "../motion/AttendanceOverview";
 
 const TAB_ORDER = ["home", "attendance", "exams", "hostel"];
 const pageVariants = {
@@ -393,7 +392,6 @@ export default function DashboardContent({
             <AnimatePresence mode="wait" initial={false}>
             {activeAttendanceSubTab === "attendance" && (
               <motion.div key="att" variants={subVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-                <AttendanceOverview attendance={attendanceData.attendance} />
                 <AttendanceTabs
                   data={attendanceData}
                   activeDay={activeDay}

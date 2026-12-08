@@ -15,6 +15,7 @@ import type { BioMetricItem } from "../../../types/data/attendance";
 export default function AttendanceTabs({ data, activeDay, setActiveDay, calendars, decimalValues }) {
   const days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   const [expandedIdx, setExpandedIdx] = useState(null);
+  const [openCourse, setOpenCourse] = useState(null);
   const [showTimetable, setShowTimetable] = useState(false);
   const [showBiometric, setShowBiometric] = useState(false);
   const slotMap = config.slotMap;
@@ -164,7 +165,43 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <div className="mt-4 min-w-0">
+      <div className="flex items-end justify-between gap-3 px-3 md:px-0">
+        <h2 className="text-2xl text-ink-1">By course</h2>
+        <p className="text-xs font-semibold text-ink-3">Lowest first</p>
+      </div>
+      <motion.div
+        className="grid grid-cols-1 gap-3 px-3 md:grid-cols-2 md:px-0 xl:grid-cols-3"
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}
+      >
+        {(data.attendance || [])
+          .filter((c) => Number(c.totalClasses) > 0)
+          .sort((x, y) => x.attendedClasses / x.totalClasses - y.attendedClasses / y.totalClasses)
+          .map((c) => (
+            <motion.div
+              key={c.courseCode + c.slotName}
+              className="min-w-0"
+              variants={{
+                hidden: { opacity: 0, y: 8 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+              }}
+            >
+              <CourseCard a={c} bar onClick={() => setOpenCourse(c.courseCode + c.slotName)} decimalValues={decimalValues} activeDay={null} isHoliday={false} />
+              {openCourse === c.courseCode + c.slotName && (
+                <PopupCard
+                  a={c}
+                  setExpandedIdx={() => setOpenCourse(null)}
+                  dayCardsMap={dayCardsMap}
+                  analyzeCalendars={results}
+                  impDates={impDates}
+                  decimalValues={decimalValues}
+                />
+              )}
+            </motion.div>
+          ))}
+      </motion.div>
+      <div className="mt-8 min-w-0">
         <OverallAttendancePredictor
           attendanceData={data.attendance}
           analyzeCalendars={results}

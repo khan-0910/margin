@@ -6,13 +6,21 @@ import { AnimatePresence, motion } from "framer-motion";
 import config from "../../../config.json";
 import AnimatedNumber from "../motion/AnimatedNumber";
 import { statusTone } from "../motion/AttendanceRing";
-import { bunkBudget, classesOn, clock, dayKey, dayOrderMap, holidaySet, nextExam, timetableDay, weekPlan } from "@/lib/home";
+import { bunkBudget, classStatus, classesOn, lastPosted, clock, dayKey, dayOrderMap, holidaySet, nextExam, timetableDay, weekPlan } from "@/lib/home";
 import { analyzeAllCalendars } from "@/lib/analyzeCalendar";
 
 // Today is a glance: neutral cards, colour only where it carries meaning (status dots, the live class).
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LABEL = "text-xs font-semibold text-ink-3";
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// what happened to a class that already ended, from VTOP's per-class log
+const STATUS = {
+  present: { label: "Present", dot: "bg-mint-mid", text: "text-mint-ink" },
+  od: { label: "On duty", dot: "bg-sky-mid", text: "text-sky-ink" },
+  absent: { label: "Absent", dot: "bg-rose-mid", text: "text-rose-ink" },
+  none: { label: "Not held", dot: "bg-ink-3/40", text: "text-ink-3" },
+  pending: { label: "Not marked yet", dot: "bg-ink-3/40", text: "text-ink-3" },
+} as const;
 const MEALS = [
   { key: "Breakfast", from: 7, to: 9.5 },
   { key: "Lunch", from: 12, to: 14.5 },
@@ -72,6 +80,10 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
   const next = live || today.find((c: any) => c.start > nowMin);
   const laterCount = today.filter((c: any) => c.start > nowMin).length - (live ? 0 : next ? 1 : 0);
   const week = useMemo(() => weekPlan(courses, slotMap, now, holidays, order), [attendance, now.getDate(), holidays, order]);
+  // ended class -> status; no record while VTOP has posted later days means it did not run
+  const posted = useMemo(() => lastPosted(courses), [attendance]);
+  const happened = (c: any, d: { date: Date }) => STATUS[classStatus(c, d.date) || (+d.date < posted ? "none" : "pending")];
+  const ended = (c: any, d: { past: boolean; isToday: boolean }) => d.past || (d.isToday && c.end <= nowMin);
   const [pickedDay, setPickedDay] = useState<number | null>(null);
   const shownDay = pickedDay ?? Math.max(0, week.findIndex((d) => d.isToday));
 
@@ -203,7 +215,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                     {d.holiday ? (
                       <span className="text-[10px] font-semibold text-ink-3">Off</span>
                     ) : (
-                      d.classes.map((c: any, j: number) => <span key={j} className={`h-1.5 w-1.5 rounded-full ${statusTone(pctOf(c)).fill}`} />)
+                      d.classes.map((c: any, j: number) => <span key={j} className={`h-1.5 w-1.5 rounded-full ${ended(c, d) ? happened(c, d).dot : statusTone(pctOf(c)).fill}`} />)
                     )}
                   </span>
                   {d.runsAs !== d.date.getDay() && !d.holiday && <span className="text-[9px] font-semibold leading-none text-ink-3">as {DAY_NAMES[d.runsAs].slice(0, 3)}</span>}
@@ -217,20 +229,25 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                 <li className="py-2.5 text-xs font-semibold text-ink-3">Holiday, no classes</li>
               ) : week[shownDay]?.classes.length ? (
                 week[shownDay].classes.map((c: any, j: number) => {
-                  const done = week[shownDay].past || (week[shownDay].isToday && c.end <= nowMin);
+                  const done = ended(c, week[shownDay]);
+                  const st = done ? happened(c, week[shownDay]) : null;
                   const on = week[shownDay].isToday && c.start <= nowMin && nowMin < c.end;
                   return (
-                    <li key={j} className={`flex items-center gap-2.5 py-2 text-[13px] ${done ? "opacity-50" : ""} ${on ? "neon-live -mx-2 my-1 rounded-xl px-2" : ""}`}>
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusTone(pctOf(c)).fill}`} />
+                    <li key={j} className={`flex items-center gap-2.5 py-2 text-[13px] ${st && (st === STATUS.none || st === STATUS.pending) ? "opacity-60" : ""} ${on ? "neon-live -mx-2 my-1 rounded-xl px-2" : ""}`}>
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${st ? st.dot : statusTone(pctOf(c)).fill}`} />
                       <span className="w-[84px] shrink-0 font-semibold text-ink-2 tabular-nums">
                         {clock(c.start)}–{clock(c.end)}
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-semibold">
+                      <span className={`min-w-0 flex-1 truncate font-semibold ${st === STATUS.none ? "line-through decoration-ink-3/60" : ""}`}>
                         {c.courseTitle}
-                        {String(c.slotName).startsWith("L") && <span className="ml-1 text-[11px] text-ink-3">Lab</span>}
+                        {String(c.slotName).startsWith("L") && !/lab/i.test(c.courseTitle) && <span className="ml-1 text-[11px] text-ink-3">Lab</span>}
                       </span>
                       <span className="hidden shrink-0 text-ink-3 sm:inline">{c.slotVenue}</span>
-                      <span className="shrink-0 font-semibold text-ink-2 tabular-nums">{pctOf(c).toFixed(0)}%</span>
+                      {st ? (
+                        <span className={`shrink-0 text-xs font-semibold ${st.text}`}>{st.label}</span>
+                      ) : (
+                        <span className="shrink-0 font-semibold text-ink-2 tabular-nums">{pctOf(c).toFixed(0)}%</span>
+                      )}
                     </li>
                   );
                 })

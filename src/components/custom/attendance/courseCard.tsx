@@ -1,12 +1,12 @@
 "use client"
 
-import AttendanceRing from "../../motion/AttendanceRing"
+import AttendanceRing, { statusTone } from "../../motion/AttendanceRing"
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 
 const titleCase = (t?: string) => (t || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 
-export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalValues, runsToday = undefined }) {
+export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalValues, runsToday = undefined, bar = false }) {
     const [ongoing, setOngoing] = useState(false);
     const lab = a.slotName.split('')[0] === "L";
 
@@ -70,7 +70,7 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className={`card-soft group h-full w-full text-left p-5 cursor-pointer outline-none transition-shadow duration-200 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_36px_-12px_rgb(0_0_0/0.22)] focus-visible:ring-2 focus-visible:ring-blue-300
+            className={`card-soft group h-full w-full text-left ${bar ? "p-4" : "p-5"} cursor-pointer outline-none transition-shadow duration-200 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_36px_-12px_rgb(0_0_0/0.22)] focus-visible:ring-2 focus-visible:ring-blue-300
                 ${live ? "neon-live" : ""}`}
         >
             <div className="flex items-start justify-between gap-4">
@@ -81,21 +81,37 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
                             In class now
                         </p>
                     )}
-                    <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{a.time}</p>
-                    <h3 className="mt-1 text-[17px] font-bold leading-6 tracking-[-0.01em] text-ink-1">{a.courseTitle}</h3>
+                    {a.time && <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{a.time}</p>}
+                    <h3 className={`${a.time ? "mt-1" : ""} ${bar ? "text-[15px]" : "text-[17px]"} font-bold leading-6 tracking-[-0.01em] text-ink-1`}>{a.courseTitle}{lab && !/lab/i.test(a.courseTitle) && <span className="ml-1.5 text-xs font-semibold text-ink-3">Lab</span>}</h3>
                     <p className="mt-1 text-[13px] text-ink-3">
                         {[a.slotVenue, titleCase(a.faculty)].filter(Boolean).join("  ·  ")}
                     </p>
                 </div>
-                <AttendanceRing
-                    percent={Number(a.attendancePercentage) || 0}
-                    label={!decimalValues ? a.attendancePercentage : pct.toFixed(1)}
-                    size={64}
-                    stroke={6}
-                />
+                {bar ? (
+                    <p className={`shrink-0 text-xl font-extrabold tabular-nums ${statusTone(pct).text}`}>{!decimalValues ? a.attendancePercentage : pct.toFixed(1)}%</p>
+                ) : (
+                    <AttendanceRing
+                        percent={Number(a.attendancePercentage) || 0}
+                        label={!decimalValues ? a.attendancePercentage : pct.toFixed(1)}
+                        size={64}
+                        stroke={6}
+                    />
+                )}
             </div>
+            {bar && (
+                <div className="relative mt-3 h-2 rounded-full bg-surface-2">
+                    <motion.div
+                        className={`h-full rounded-full ${statusTone(pct).fill}`}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(pct, 100)}%` }}
+                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+                    />
+                    {/* 75% line */}
+                    <span className="absolute -inset-y-1 left-3/4 w-px bg-ink-3/60" />
+                </div>
+            )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div className={`${bar ? "mt-3" : "mt-5"} flex flex-wrap items-center justify-between gap-2`}>
                 {advice && <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${advice.cls}`}>{advice.text}</span>}
                 <span className="text-[13px] font-medium tabular-nums text-ink-3">{attended}/{total} · {a.slotName}</span>
             </div>

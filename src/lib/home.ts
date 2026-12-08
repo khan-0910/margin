@@ -257,3 +257,21 @@ export function gradeNeeded(courses: any[]) {
     return [{ title: c.courseTitle, type: c.courseType, done, scored: Math.round(scored * 10) / 10, left, finalPending, onlyFinalLeft: finalPending && left === 40, grades, now }];
   });
 }
+
+/** What VTOP recorded for a course on a date: "present", "absent", "od", or null when nothing is posted */
+export function classStatus(course: any, date: Date) {
+  const hit = (Array.isArray(course?.viewLink) ? course.viewLink : []).find((v: any) => {
+    const d = parseDate(v?.date);
+    return d && dayKey(d) === dayKey(date);
+  });
+  if (!hit) return null;
+  const s = String(hit.status || "");
+  return /absent/i.test(s) ? "absent" : /duty|\bod\b/i.test(s) ? "od" : "present";
+}
+
+/** Newest date VTOP has posted for any course; before it, a class with no record did not run */
+export function lastPosted(attendance: any[]) {
+  let out = 0;
+  for (const c of attendance || []) for (const v of Array.isArray(c?.viewLink) ? c.viewLink : []) out = Math.max(out, +(parseDate(v?.date) || 0));
+  return out;
+}

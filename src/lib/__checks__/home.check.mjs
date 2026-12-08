@@ -1,6 +1,6 @@
 // Run: node src/lib/__checks__/home.check.mjs
 import assert from "node:assert/strict";
-import { safeSkips, bunkBudget, nextExam, classesOn, holidaySet, dayKey, dayOrderMap, timetableDay, weekPlan, attendanceStreak, gradeNeeded } from "../home.ts";
+import { safeSkips, bunkBudget, nextExam, classesOn, holidaySet, dayKey, dayOrderMap, timetableDay, weekPlan, attendanceStreak, gradeNeeded, classStatus, lastPosted } from "../home.ts";
 
 const slotMap = {
   MON: { A1: { time: "8:00-8:50" }, L1: { time: "8:00-8:50" }, L2: { time: "8:50-9:40" } },
@@ -192,4 +192,13 @@ assert.equal(g1.left, 0);
 [g1] = gradeNeeded([{ courseTitle: "X", assessments: [11, 19.9, 16.7, 1.6, 17, 13.8].map((m, i) => A(i === 5 ? "Final Test" : "a" + i, i === 5 ? 40 : 12, m)) }]);
 assert.equal(11 + 19.9 + 16.7 + 1.6 + 17 + 13.8 < 80, true); // raw sum is 79.99999999999999
 assert.equal(g1.now, "A");
+// classStatus: matches the date, reads the status, null when nothing posted
+const cs = { viewLink: [{ date: "08-Dec-2025", status: "Present" }, { date: "09-Dec-2025", status: "Absent" }, { date: "10-Dec-2025", status: "On Duty" }] };
+assert.equal(classStatus(cs, new Date(2025, 11, 8)), "present");
+assert.equal(classStatus(cs, new Date(2025, 11, 9)), "absent");
+assert.equal(classStatus(cs, new Date(2025, 11, 10)), "od");
+assert.equal(classStatus(cs, new Date(2025, 11, 11)), null);
+assert.equal(classStatus({}, new Date()), null);
+assert.equal(lastPosted([cs, { viewLink: [{ date: "02-Dec-2025" }] }, {}]), +new Date(2025, 11, 10));
+assert.equal(lastPosted(undefined), 0);
 console.log("home checks passed");
