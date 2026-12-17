@@ -9,7 +9,8 @@ const withSerwist = withSerwistInit({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",
+  // Vercel runs the API routes in src/app/api, so only static-export for GitHub Pages builds.
+  output: process.env.VERCEL ? undefined : "export",
   // GitHub Pages serves the site under /<repo>; the deploy workflow sets this
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   reactStrictMode: true,
