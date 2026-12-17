@@ -12,7 +12,36 @@ import demoData from '../../app/demoData.json';
 import Wordmark from '../brand/Wordmark';
 import { AnimatePresence, motion } from "framer-motion";
 
-export const API_BASE = "https://api-unicc.arya22.dev";
+import { BASE_PATH } from "@/lib/basePath";
+
+// VTOP data comes from Margin's own API routes (src/app/api), served from the same site.
+export const API_BASE = BASE_PATH;
+// Moodle and file storage still use the UniCC server; they are optional extras.
+export const UNICC_API = "https://api-unicc.arya22.dev";
+
+// POST JSON with a timeout and readable errors (Safari only says "Load failed" otherwise).
+export async function postJSON(path: string, body: unknown, timeoutMs = 60000): Promise<any> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    let data: any = null;
+    try { data = await res.json(); } catch { /* not JSON */ }
+    if (!res.ok && !data) throw new Error(`Server error (${res.status}) on ${path}`);
+    return data;
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw new Error("VTOP took too long to respond. Try again in a minute.");
+    if (err instanceof TypeError) throw new Error("Couldn't reach the server. Check your connection and try again.");
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export type settings = {
   decimalValues: boolean;
@@ -194,16 +223,10 @@ export default function LoginPage() {
       window.scrollTo({ top: 0, behavior: "smooth" });
       setProgressBar(10);
       setMessage("Logging in and fetching data...");
-      const loginRes = await fetch(`${API_BASE}/api/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: IDs.VtopUsername,
-          password: IDs.VtopPassword
-        }),
+      const data = await postJSON("/api/login", {
+        username: IDs.VtopUsername,
+        password: IDs.VtopPassword,
       });
-
-      const data = await loginRes.json();
 
       if (data.message?.includes("Invalid Captcha") && !retry) {
         console.warn("Invalid Captcha. Retrying once...");
@@ -231,102 +254,43 @@ export default function LoginPage() {
       const { cookies, authorizedID, csrf } = await loginToVTOP();
       localStorage.setItem("IDs", JSON.stringify(IDs));
 
-      const [
-        { attRes, marksRes },
-        gradesRes,
-        ScheduleRes,
-        HostelRes,
-        calenderRes,
-        allGradesRes
-      ] = await Promise.all([
-        fetch(`${API_BASE}/api/attendance`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nAttendance/Marks fetched");
-          setProgressBar(prev => prev + 10);
+      // Each section is fetched independently; one failing section no longer discards the rest.
+      const semBody = { cookies, authorizedID, csrf, semesterId: currSemesterID };
+      const section = async (path: string, body: unknown, label: string, step: number) => {
+        try {
+          const j = await postJSON(path, body);
+          if (!j || j.error || j.success === false) throw new Error(j?.error || j?.message || "failed");
+          setMessage(prev => prev + `\n${label} fetched`);
+          setProgressBar(prev => prev + step);
           return j;
-        }),
-
-        fetch(`${API_BASE}/api/grades`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nGrades fetched");
-          setProgressBar(prev => prev + 5);
-          return j;
-        }),
-
-        fetch(`${API_BASE}/api/schedule`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cookies: cookies, authorizedID, csrf, semesterId: currSemesterID }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nExam schedule fetched");
-          setProgressBar(prev => prev + 5);
-          return j;
-        }),
-
-        fetch(`${API_BASE}/api/hostel`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cookies: cookies, authorizedID, csrf }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nHostel details fetched");
-          setProgressBar(prev => prev + 5);
-          return j;
-        }),
-
-        fetch(`${API_BASE}/api/calendar`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cookies: cookies,
-            authorizedID, csrf,
-            type: settings.calendarType || "ALL",
-            semesterId: currSemesterID
-          }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nCalendar fetched");
-          setProgressBar(prev => prev + 5);
-          return j;
-        }),
-        fetch(`${API_BASE}/api/all-grades`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cookies: cookies, authorizedID, csrf }),
-        }).then(async r => {
-          const j = await r.json();
-          setMessage(prev => prev + "\nAll grades fetched");
-          setProgressBar(prev => prev + 10);
-          return j;
-        }),
+        } catch (e) {
+          console.error(path, e);
+          setMessage(prev => prev + `\n${label} failed, kept old data`);
+          return null;
+        }
+      };
+      const [att, gradesRes, ScheduleRes, HostelRes, calenderRes, allGradesRes] = await Promise.all([
+        section("/api/attendance", semBody, "Attendance/Marks", 10),
+        section("/api/grades", semBody, "Grades", 5),
+        section("/api/schedule", semBody, "Exam schedule", 5),
+        section("/api/hostel", { cookies, authorizedID, csrf }, "Hostel details", 5),
+        section("/api/calendar", { ...semBody, type: settings.calendarType || "ALL" }, "Calendar", 5),
+        section("/api/all-grades", { cookies, authorizedID, csrf }, "All grades", 10),
       ]);
+      if (!att?.attRes) throw new Error("Signed in, but attendance couldn't be loaded. Try again.");
+      const { attRes, marksRes } = att;
 
       setMessage(prev => prev + "\nFinalizing and saving data...");
 
       setAttendanceAndOD(attRes);
       setMarksData(marksRes);
-      setGradesData(gradesRes);
-      setAllGradesData(allGradesRes);
-      setScheduleData(ScheduleRes);
-      sethostelData(HostelRes);
-      setCalender(calenderRes);
-
       localStorage.setItem("attendance", JSON.stringify(attRes));
       localStorage.setItem("marks", JSON.stringify(marksRes));
-      localStorage.setItem("grades", JSON.stringify(gradesRes));
-      localStorage.setItem("allGrades", JSON.stringify(allGradesRes));
-      localStorage.setItem("schedule", JSON.stringify(ScheduleRes));
-      localStorage.setItem("hostel", JSON.stringify(HostelRes));
-      localStorage.setItem("calender", JSON.stringify(calenderRes));
+      if (gradesRes) { setGradesData(gradesRes); localStorage.setItem("grades", JSON.stringify(gradesRes)); }
+      if (allGradesRes) { setAllGradesData(allGradesRes); localStorage.setItem("allGrades", JSON.stringify(allGradesRes)); }
+      if (ScheduleRes) { setScheduleData(ScheduleRes); localStorage.setItem("schedule", JSON.stringify(ScheduleRes)); }
+      if (HostelRes) { sethostelData(HostelRes); localStorage.setItem("hostel", JSON.stringify(HostelRes)); }
+      if (calenderRes) { setCalender(calenderRes); localStorage.setItem("calender", JSON.stringify(calenderRes)); }
 
       setMessage(prev => prev + "\nAll data loaded");
       setProgressBar(100);
@@ -350,6 +314,17 @@ export default function LoginPage() {
 
   // --- Event Handlers ---
   const handleReloadRequest = async () => {
+    if (demoMode) {
+      // Demo data is local; pretend to sync instead of logging in with fake credentials.
+      setIsReloading(true);
+      setProgressBar(40);
+      setMessage("Demo mode: refreshing sample data...");
+      await new Promise(r => setTimeout(r, 800));
+      setProgressBar(100);
+      setMessage("Demo mode: sample data is up to date");
+      setIsReloading(false);
+      return;
+    }
     setIsReloading(true);
     setProgressBar(10);
     setMessage("Reloading data...");
@@ -358,17 +333,14 @@ export default function LoginPage() {
     try {
       const { cookies, authorizedID, csrf } = await loginToVTOP();
 
-      const coreTask = fetch(`${API_BASE}/api/attendance`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cookies,
-          authorizedID,
-          csrf,
-          semesterId: settings.currSemesterID || config.semesterIDs[config.semesterIDs.length - 2],
-        }),
-      }).then(async r => {
-        const { attRes, marksRes } = await r.json();
+      const coreTask = postJSON("/api/attendance", {
+        cookies,
+        authorizedID,
+        csrf,
+        semesterId: settings.currSemesterID || config.semesterIDs[config.semesterIDs.length - 2],
+      }).then(async j => {
+        if (!j?.attRes) throw new Error(j?.error || "Attendance couldn't be loaded. Try again.");
+        const { attRes, marksRes } = j;
         setAttendanceAndOD(attRes);
         setMarksData(marksRes);
         localStorage.setItem("attendance", JSON.stringify(attRes));
@@ -384,7 +356,8 @@ export default function LoginPage() {
       if (moodleUsername && moodlePassword) {
         tasks.push(
           (async () => {
-            const res = await fetch(`${API_BASE}/api/lms-data`, {
+           try {
+            const res = await fetch(`${UNICC_API}/api/lms-data`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -408,6 +381,10 @@ export default function LoginPage() {
             localStorage.setItem("moodleData", JSON.stringify(merged));
             setMessage(prev => prev + "\nMoodle data fetched");
             setProgressBar(prev => prev + 20);
+           } catch (e) {
+            console.error("moodle", e);
+            setMessage(prev => prev + "\nMoodle unavailable, skipped");
+           }
           })()
         );
       }

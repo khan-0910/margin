@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { API_BASE } from "../Main";
+import { UNICC_API as API_BASE } from "../Main";
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from "@/components/ui/shadcn-io/dropzone";
 
 export default function Files() {

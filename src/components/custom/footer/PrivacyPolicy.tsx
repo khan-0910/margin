@@ -31,14 +31,15 @@ export default function PrivacyPolicyPage({ handleClose }) {
 
                 <Section title="Signing in and fetching data">
                     <p>
-                        Browsers cannot talk to VTOP directly, so Margin uses a relay server (the open-source UniCC
-                        backend at <strong className="text-ink-1">api-unicc.arya22.dev</strong>). When you sign in or
-                        press Refresh, your registration number and password go to that server over HTTPS. It signs in
-                        to VTOP for you and sends your attendance, marks, timetable, calendar and hostel details back.
+                        Browsers cannot talk to VTOP directly, so Margin runs its own small server functions (code
+                        adapted from the open-source UniCC project). When you sign in or press Refresh, your registration
+                        number and password go to Margin&apos;s server over HTTPS. It signs in to VTOP for you and sends
+                        your attendance, marks, timetable, calendar and hostel details straight back.
                     </p>
                     <p>
-                        Margin does not run that server and cannot see what it logs. If you are not comfortable with
-                        that, use the sample data instead, or run your own copy of the backend.
+                        That server does not store or log your password or your data; it only passes them between your
+                        browser and VTOP. Moodle sync and file storage, if you use them, still go through the UniCC
+                        server at <strong className="text-ink-1">api-unicc.arya22.dev</strong>, which Margin does not run.
                     </p>
                 </Section>
 

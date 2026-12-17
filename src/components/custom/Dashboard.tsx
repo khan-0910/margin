@@ -17,7 +17,7 @@ import { useState, useEffect } from "react";
 import { useRef } from "react";
 import LeaveDisplay from "./Hostel/LeaveDisplay";
 import AllGradesDisplay from "./Exams/AllGradesDisplay";
-import { API_BASE } from "./Main";
+import { API_BASE, UNICC_API } from "./Main";
 import MarksSubTab from "./Exams/MarksSubTab";
 import ScheduleSubTab from "./Exams/ScheduleSubTab";
 import { AnimatePresence, motion } from "framer-motion";
@@ -281,7 +281,7 @@ export default function DashboardContent({
     setProgressBar(20);
     setMessage("Fetching Moodle data...");
     try {
-      const moodleRes = await fetch(`${API_BASE}/api/lms-data`, {
+      const moodleRes = await fetch(`${UNICC_API}/api/lms-data`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, pass }),
