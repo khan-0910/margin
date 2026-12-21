@@ -146,14 +146,15 @@ export default function DashboardContent({
       setAllGradesData(AllGradesData);
       localStorage.setItem("allGrades", JSON.stringify(AllGradesData));
 
-      setMessage("Grade history updated");
+      setMessage((prev) => prev + "\nAll grades reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load grade history");
+      setMessage(
+        (err instanceof Error ? err.message : "All Grades fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 
@@ -181,14 +182,15 @@ export default function DashboardContent({
       localStorage.setItem("calender", JSON.stringify(CalenderRes));
       localStorage.setItem("settings", JSON.stringify({ ...settings, calendarType: FncalendarType }));
 
-      setMessage("Calendar updated");
+      setMessage((prev) => prev + "\nCalendar reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load calendar");
+      setMessage(
+        (err instanceof Error ? err.message : "Calendar fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 
@@ -209,14 +211,15 @@ export default function DashboardContent({
       setGradesData(gradesData);
       localStorage.setItem("grades", JSON.stringify(gradesData));
 
-      setMessage("Grades updated");
+      setMessage((prev) => prev + "\nGrades reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load grades");
+      setMessage(
+        (err instanceof Error ? err.message : "Grades fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 
@@ -234,14 +237,15 @@ export default function DashboardContent({
       setProgressBar((prev) => prev + 40);
       sethostelData(HostelData);
       localStorage.setItem("hostel", JSON.stringify(HostelData));
-      setMessage("Hostel details updated");
+      setMessage((prev) => prev + "\nHostel details reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load hostel details");
+      setMessage(
+        (err instanceof Error ? err.message : "Hostel details fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 
@@ -259,14 +263,15 @@ export default function DashboardContent({
       setProgressBar((prev) => prev + 40);
       setScheduleData(ScheduleData);
       localStorage.setItem("schedule", JSON.stringify(ScheduleData));
-      setMessage("Exam schedule updated");
+      setMessage((prev) => prev + "\nSchedule reloaded");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load exam schedule");
+      setMessage(
+        (err instanceof Error ? err.message : "Schedule fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 
@@ -274,7 +279,7 @@ export default function DashboardContent({
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIsReloading(true);
     setProgressBar(20);
-    
+    setMessage("Fetching Moodle data...");
     try {
       const moodleRes = await fetch(`${UNICC_API}/api/lms-data`, {
         method: "POST",
@@ -298,14 +303,15 @@ export default function DashboardContent({
       setMoodleData(mergedData);
       localStorage.setItem("moodleData", JSON.stringify(mergedData));
 
-      setMessage("Moodle updated");
+      setMessage((prev) => prev + "\nMoodle Data fetched ");
       setProgressBar(100);
       setIsReloading(false);
     } catch (err) {
       console.error(err);
-      setMessage("Couldn't load Moodle");
+      setMessage(
+        (err instanceof Error ? err.message : "Moodle Data fetch failed, check console.")
+      );
       setProgressBar(0);
-      setIsReloading(false);
     }
   };
 

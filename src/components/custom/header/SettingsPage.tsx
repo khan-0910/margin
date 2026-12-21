@@ -154,6 +154,16 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                         onCheckedChange={setDecimalValues}
                     />
                 </div>
+
+                <div className="flex items-center justify-between">
+                    <p className="text-md font-semibold text-gray-800 dark:text-gray-200 midnight:text-gray-100">
+                        Use Legacy Loading Screen
+                    </p>
+                    <Switch
+                        checked={loadingScreen}
+                        onCheckedChange={setLoadingScreen}
+                    />
+                </div>
             </div>
             <div className="w-full max-w-3xl border-t border-gray-300 dark:border-gray-700 midnight:border-gray-800 py-4">
                 <AutoReload settings={settings} />

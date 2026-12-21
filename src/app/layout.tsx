@@ -1,6 +1,6 @@
 import { asset } from "@/lib/basePath";
 import * as React from "react"
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
+import { Geist, Geist_Mono, Roboto, Plus_Jakarta_Sans } from 'next/font/google';
 import { ThemeProvider } from "../components/themeprovider";
 import SmoothScroll from "../components/motion/SmoothScroll";
 import type { Viewport, Metadata } from "next";
@@ -16,7 +16,6 @@ export const viewport: Viewport = {
   initialScale: 1.0,
   maximumScale: 1.0,
   userScalable: false,
-  viewportFit: "cover",
 };
 
 const geistSans = Geist({
@@ -24,12 +23,16 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Titles and the big figures: an editorial serif, so the numbers read like a well-kept notebook
-const serif = Instrument_Serif({
-  variable: '--font-serif',
+const jakarta = Plus_Jakarta_Sans({
+  variable: '--font-jakarta',
   subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+  weight: ['400', '500', '600', '700', '800'],
+});
+
+const roboto = Roboto({
+  variable: '--font-roboto',
+  subsets: ['latin'],
+  weight: ['400', '700'],
 });
 
 const geistMono = Geist_Mono({
@@ -68,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head />
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${jakarta.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
