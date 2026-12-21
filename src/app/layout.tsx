@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ThemeProvider
           attribute="class"
-          forcedTheme="light"
+          forcedTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >
