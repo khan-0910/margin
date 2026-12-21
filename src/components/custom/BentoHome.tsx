@@ -36,7 +36,7 @@ function Card({ className = "", onClick, i, children }: { className?: string; on
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE, delay: i * 0.04 }}
-      className={`relative flex min-w-0 flex-col rounded-2xl bg-surface-1 p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5 ${className}`}
+      className={`comic relative flex min-w-0 flex-col rounded-2xl bg-surface-1 p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5 ${className}`}
     >
       {children}
     </motion.button>
@@ -178,7 +178,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
           />
           {next ? (
             <>
-              <p className={`mt-2 line-clamp-2 text-lg font-bold leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
+              <p className={`font-display mt-2 line-clamp-2 text-lg leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
               <p className="mt-1 text-xs text-ink-2 tabular-nums">
                 {clock(next.start)}–{clock(next.end)} · {next.slotVenue}
                 {laterCount > 0 && ` · ${laterCount} more after`}
@@ -194,7 +194,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: EASE, delay: 0.08 }}
-          className="col-span-2 min-w-0 rounded-2xl bg-surface-1 p-4 text-ink-1 md:col-span-4 md:p-5"
+          className="comic col-span-2 min-w-0 rounded-2xl bg-surface-1 p-4 text-ink-1 md:col-span-4 md:p-5"
         >
           <Head label="This week" aside={`${week.reduce((n, d) => n + d.classes.length, 0)} classes`} />
           <div className="mt-3 grid grid-cols-6 gap-1" role="tablist" aria-label="Days this week">
@@ -212,7 +212,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                   <span className={`text-[11px] font-semibold ${d.isToday ? "text-blue-500" : "text-ink-3"}`}>
                     {d.date.toLocaleDateString("en-US", { weekday: "short" })}
                   </span>
-                  <span className={`grid h-7 w-7 place-items-center rounded-full text-sm font-bold tabular-nums ${d.isToday ? "bg-blue-500 text-on-accent" : ""}`}>{d.date.getDate()}</span>
+                  <span className={`grid h-7 w-7 place-items-center rounded-full text-sm font-display tabular-nums ${d.isToday ? "bg-blue-500 text-on-accent" : ""}`}>{d.date.getDate()}</span>
                   <span className="flex min-h-1.5 max-w-full flex-wrap justify-center gap-0.5 px-0.5">
                     {d.holiday ? (
                       <span className="text-[10px] font-semibold text-ink-3">Off</span>

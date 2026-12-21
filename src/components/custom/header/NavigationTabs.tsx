@@ -115,7 +115,7 @@ export default function NavigationTabs({
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActiveTab(t.value)}
-                  className={`relative flex items-center justify-center text-[13px] font-semibold outline-none transition-colors focus-visible:text-ink-1 ${on ? "text-ink-1" : "text-ink-3"}`}
+                  className={`relative flex items-center justify-center text-[13px] font-semibold outline-none transition-colors focus-visible:text-ink-1 ${on ? "font-display text-[15px] text-ink-1" : "text-ink-2"}`}
                 >
                   {on && <motion.span layoutId="bottom-tab" className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--marker)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                   {t.label}

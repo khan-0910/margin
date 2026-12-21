@@ -46,9 +46,9 @@
 }
 
 :root, html.dark {
-  /* One theme: an oxblood page with pitch black cards. Cream text everywhere, red accent inside cards, gold marker on the page */
+  /* One theme: a Klein blue page with pitch black comic cards. Cream text everywhere, red accent inside cards, gold marker on the page */
   --radius: 1rem;
-  --background: #7a1f2b;
+  --background: #1d3fbb;
   --foreground: #f4efe8;
   --card: #000000; --card-foreground: #f4efe8;
   --popover: #000000; --popover-foreground: #f4efe8;
@@ -74,7 +74,8 @@
   --ink-1: #f4efe8; --ink-2: #bdb8b1; --ink-3: #86827c;
   --on-accent: #fff4f0;
   --marker: #f2b84b;
-  --page-wash: #7a1f2b;
+  --page-wash: #1d3fbb;
+  --deep: #0a1546; /* same blue, much darker: the comic card shadow */
   --card-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.55);
 }
 
@@ -247,18 +248,24 @@ body { font-family: var(--font-sans); }
 body { background: var(--page-wash); background-attachment: fixed; }
 
 /* Headings: same family, heavier, a touch tight */
-h1, h2, .font-display {
-  font-family: var(--font-jakarta), system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+/* Big things (headings, big figures, class names) in the comic face; small text stays Jakarta */
+h1, h2, h3, .font-display, .font-extrabold {
+  font-family: var(--font-comic), var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
 }
-h3 { font-weight: 600; }
 
-/* Cards: rounded, white, soft lilac shadow */
-.card-soft {
+/* Cards: comic panels, black with a cream outline and a hard offset shadow that presses in on tap */
+.card-soft, .comic {
   background: var(--surface-1);
+  border: 2px solid var(--ink-1);
   border-radius: 16px;
-  box-shadow: var(--card-shadow);
+  box-shadow: 5px 5px 0 var(--deep);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+:is(button, a).comic:active, :is(button, a).card-soft:active, .card-soft.cursor-pointer:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--deep);
 }
 ::selection { background: var(--color-blue-500); color: var(--on-accent); }
 input, textarea { caret-color: var(--color-blue-600); }

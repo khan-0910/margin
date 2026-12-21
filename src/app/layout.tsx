@@ -1,13 +1,13 @@
 import { asset } from "@/lib/basePath";
 import * as React from "react"
-import { Geist, Geist_Mono, Roboto, Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist, Geist_Mono, Roboto, Plus_Jakarta_Sans, Lilita_One } from 'next/font/google';
 import { ThemeProvider } from "../components/themeprovider";
 import SmoothScroll from "../components/motion/SmoothScroll";
 import type { Viewport, Metadata } from "next";
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: "#7a1f2b",
+  themeColor: "#1d3fbb",
   width: "device-width",
   initialScale: 1.0,
   maximumScale: 1.0,
@@ -18,6 +18,8 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+const comic = Lilita_One({ variable: '--font-comic', subsets: ['latin'], weight: '400' });
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
@@ -67,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head />
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${jakarta.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${jakarta.variable} ${comic.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
