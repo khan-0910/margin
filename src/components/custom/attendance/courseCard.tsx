@@ -1,6 +1,6 @@
 "use client"
 
-import AttendanceRing, { statusTone } from "../../motion/AttendanceRing"
+import AttendanceRing from "../../motion/AttendanceRing"
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { parseDate } from "@/lib/home"
@@ -54,13 +54,13 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
         const unit = (n: number) => `${n} ${lab ? (n === 1 ? "lab" : "labs") : (n === 1 ? "class" : "classes")}`;
         if (pct < 75) {
             const needed = Math.ceil((0.75 * total - attended) / 0.25);
-            advice = { text: `Attend ${unit(lab ? Math.ceil(needed / 2) : needed)} more to reach 75%`, cls: "bg-rose text-rose-ink" };
+            advice = { text: `Attend ${unit(lab ? Math.ceil(needed / 2) : needed)} more to reach 75%`, cls: "text-rose-ink" };
         } else {
             const canMiss = Math.floor(attended / 0.75 - total);
             const v = lab ? Math.floor(canMiss / 2) : canMiss;
             advice = v === 0
-                ? { text: pct >= 85 ? `No skips yet, too few classes held` : `On the line, attend the next ${lab ? "lab" : "class"}`, cls: pct >= 85 ? "bg-sky text-sky-ink" : "bg-butter text-butter-ink" }
-                : { text: `Can skip ${unit(v)} and stay above 75%`, cls: "bg-mint text-mint-ink" };
+                ? { text: pct >= 85 ? `No skips yet, too few classes held` : `On the line, attend the next ${lab ? "lab" : "class"}`, cls: pct >= 85 ? "text-ink-3" : "text-butter-ink" }
+                : { text: `Can skip ${unit(v)} and stay above 75%`, cls: "text-ink-2" };
         }
     }
 
@@ -77,19 +77,19 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                     {live && (
-                        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-blue-500 px-2.5 py-1 text-xs font-bold text-on-accent">
-                            <span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-black/30" /><span className="h-1.5 w-1.5 rounded-full bg-on-accent" /></span>
+                        <p className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-500">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-500" />
                             In class now
                         </p>
                     )}
-                    {a.time && <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{a.time}</p>}
+                    {a.time && <p className="text-[13px] font-medium tabular-nums text-ink-3">{a.time}</p>}
                     <h3 className={`${a.time ? "mt-1" : ""} ${bar ? "text-[15px]" : "text-[17px]"} font-bold leading-6 tracking-[-0.01em] text-ink-1`}>{a.courseTitle}{lab && !/lab/i.test(a.courseTitle) && <span className="ml-1.5 text-xs font-semibold text-ink-3">Lab</span>}</h3>
                     <p className="mt-1 text-[13px] text-ink-3">
                         {[a.slotVenue, titleCase(a.faculty)].filter(Boolean).join("  ·  ")}
                     </p>
                 </div>
                 {bar ? (
-                    <p className={`shrink-0 text-xl font-extrabold tabular-nums ${total ? statusTone(pct).text : "text-ink-3"}`}>{!total ? "New" : `${!decimalValues ? a.attendancePercentage : pct.toFixed(1)}%`}</p>
+                    <p className={`figure shrink-0 text-[34px] ${!total ? "text-ink-3" : pct < 75 ? "text-rose-ink" : "text-ink-1"}`}>{!total ? "New" : `${!decimalValues ? a.attendancePercentage : pct.toFixed(1)}%`}</p>
                 ) : (
                     <AttendanceRing
                         percent={Number(a.attendancePercentage) || 0}
@@ -102,14 +102,15 @@ export default function CourseCard({ a, onClick, activeDay, isHoliday, decimalVa
             {bar && <HistoryBar a={a} pct={pct} />}
 
             <div className={`${bar ? "mt-3" : "mt-5"} flex flex-wrap items-center justify-between gap-2`}>
-                {advice && <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${advice.cls}`}>{advice.text}</span>}
+                {advice && <span className={`text-[13px] font-medium ${advice.cls}`}>{advice.text}</span>}
                 <span className="text-[13px] font-medium tabular-nums text-ink-3">{attended}/{total} · {a.slotName}</span>
             </div>
         </motion.button>
     );
 }
 
-const TICK = { present: "bg-mint-mid", absent: "bg-rose-mid", od: "bg-sky-mid" }
+// present stays quiet so a miss is what you see
+const TICK = { present: "bg-ink-2/50", absent: "bg-rose-mid", od: "bg-sky-mid" }
 
 /** One tick per class VTOP logged, oldest first, so the bar shows when you missed, not just how much */
 function HistoryBar({ a, pct }) {
@@ -134,7 +135,7 @@ function HistoryBar({ a, pct }) {
     // no log yet: plain fill bar
     if (!ticks.length) return (
         <div className="relative mt-3 h-2 rounded-full bg-surface-2">
-            <motion.div className={`h-full rounded-full ${statusTone(pct).fill}`} initial={{ width: 0 }} animate={{ width: `${Math.min(pct, 100)}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+            <motion.div className={`h-full rounded-full ${pct < 75 ? "bg-rose-mid" : "bg-ink-2/50"}`} initial={{ width: 0 }} animate={{ width: `${Math.min(pct, 100)}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
         </div>
     )
 

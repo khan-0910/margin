@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from "react";
-import { ReloadModal } from "./reloadModel";
+import RefreshLine, { doneLine } from "./RefreshLine";
 import LoginForm from "./loginForm";
 import DashboardContent from "./Dashboard";
 import Footer from "./footer/Footer";
@@ -222,7 +222,7 @@ export default function LoginPage() {
     try {
       window.scrollTo({ top: 0, behavior: "smooth" });
       setProgressBar(10);
-      setMessage("Logging in and fetching data...");
+      setMessage("Signing in to VTOP");
       const data = await postJSON("/api/login", {
         username: IDs.VtopUsername,
         password: IDs.VtopPassword,
@@ -236,7 +236,7 @@ export default function LoginPage() {
       if (!data.success || !data.authorizedID || !data.cookies)
         throw new Error(data.message || "Login failed.");
 
-      setMessage((prev) => prev + "\nSigned in");
+      setMessage("Loading your data");
       setProgressBar((prev) => prev + 30);
 
       return {
@@ -256,31 +256,30 @@ export default function LoginPage() {
 
       // Each section is fetched independently; one failing section no longer discards the rest.
       const semBody = { cookies, authorizedID, csrf, semesterId: currSemesterID };
+      const failed: string[] = [];
       const section = async (path: string, body: unknown, label: string, step: number) => {
         try {
           const j = await postJSON(path, body);
           if (!j || j.error || j.success === false) throw new Error(j?.error || j?.message || "failed");
-          setMessage(prev => prev + `\n${label} fetched`);
           setProgressBar(prev => prev + step);
           return j;
         } catch (e) {
           console.error(path, e);
-          setMessage(prev => prev + `\n${label} failed, kept old data`);
+          failed.push(label);
           return null;
         }
       };
       const [att, gradesRes, ScheduleRes, HostelRes, calenderRes, allGradesRes] = await Promise.all([
-        section("/api/attendance", semBody, "Attendance/Marks", 10),
-        section("/api/grades", semBody, "Grades", 5),
-        section("/api/schedule", semBody, "Exam schedule", 5),
-        section("/api/hostel", { cookies, authorizedID, csrf }, "Hostel details", 5),
-        section("/api/calendar", { ...semBody, type: settings.calendarType || "ALL" }, "Calendar", 5),
-        section("/api/all-grades", { cookies, authorizedID, csrf }, "All grades", 10),
+        section("/api/attendance", semBody, "attendance", 10),
+        section("/api/grades", semBody, "grades", 5),
+        section("/api/schedule", semBody, "exam schedule", 5),
+        section("/api/hostel", { cookies, authorizedID, csrf }, "hostel", 5),
+        section("/api/calendar", { ...semBody, type: settings.calendarType || "ALL" }, "calendar", 5),
+        section("/api/all-grades", { cookies, authorizedID, csrf }, "grade history", 10),
       ]);
       if (!att?.attRes) throw new Error("Signed in, but attendance couldn't be loaded. Try again.");
       const { attRes, marksRes } = att;
 
-      setMessage(prev => prev + "\nFinalizing and saving data...");
 
       setAttendanceAndOD(attRes);
       setMarksData(marksRes);
@@ -292,7 +291,7 @@ export default function LoginPage() {
       if (HostelRes) { sethostelData(HostelRes); localStorage.setItem("hostel", JSON.stringify(HostelRes)); }
       if (calenderRes) { setCalender(calenderRes); localStorage.setItem("calender", JSON.stringify(calenderRes)); }
 
-      setMessage(prev => prev + "\nAll data loaded");
+      setMessage(doneLine(failed));
       setProgressBar(100);
       setIsLoggedIn(true);
       setIsReloading(false);
@@ -318,16 +317,16 @@ export default function LoginPage() {
       // Demo data is local; pretend to sync instead of logging in with fake credentials.
       setIsReloading(true);
       setProgressBar(40);
-      setMessage("Demo mode: refreshing sample data...");
+      setMessage("");
       await new Promise(r => setTimeout(r, 800));
       setProgressBar(100);
-      setMessage("Demo mode: sample data is up to date");
+      setMessage("Sample data, sign in to refresh yours");
       setIsReloading(false);
       return;
     }
     setIsReloading(true);
     setProgressBar(10);
-    setMessage("Reloading data...");
+    setMessage("");
     localStorage.setItem("IDs", JSON.stringify(IDs));
 
     try {
@@ -345,10 +344,10 @@ export default function LoginPage() {
         setMarksData(marksRes);
         localStorage.setItem("attendance", JSON.stringify(attRes));
         localStorage.setItem("marks", JSON.stringify(marksRes));
-        setMessage(prev => prev + "\nAttendance & Marks fetched");
         setProgressBar(prev => prev + 30);
       });
 
+      const failed: string[] = [];
       const tasks: Promise<void>[] = [coreTask];
       const moodleUsername = IDs.MoodleUsername;
       const moodlePassword = IDs.MoodlePassword;
@@ -379,11 +378,10 @@ export default function LoginPage() {
 
             setMoodleData(merged);
             localStorage.setItem("moodleData", JSON.stringify(merged));
-            setMessage(prev => prev + "\nMoodle data fetched");
             setProgressBar(prev => prev + 20);
            } catch (e) {
             console.error("moodle", e);
-            setMessage(prev => prev + "\nMoodle unavailable, skipped");
+            failed.push("Moodle");
            }
           })()
         );
@@ -434,16 +432,16 @@ export default function LoginPage() {
         return updated;
       });
 
+      setMessage(doneLine(failed));
       setProgressBar(100);
       setIsLoggedIn(true);
       setIsReloading(false);
 
     } catch (err) {
       console.error(err);
-      setMessage(
-        (err instanceof Error ? err.message : "Login failed")
-      );
+      setMessage(err instanceof Error && /login|password|captcha/i.test(err.message) ? `Sign-in failed: ${err.message}` : err instanceof Error ? err.message : "Refresh failed");
       setProgressBar(0);
+      setIsReloading(false);
     }
   };
 
@@ -570,21 +568,6 @@ export default function LoginPage() {
     setIsLoggedIn(true);
   }
 
-  const [showReloadBanner, setShowReloadBanner] = useState(false);
-
-  useEffect(() => {
-    let timer;
-
-    if (isReloading) {
-      setShowReloadBanner(true);
-    } else {
-      timer = setTimeout(() => {
-        setShowReloadBanner(false);
-      }, 500);
-    }
-
-    return () => clearTimeout(timer);
-  }, [isReloading]);
 
   if (isLoading) {
     return (
@@ -605,50 +588,13 @@ export default function LoginPage() {
 
   return (
     <motion.div
-      className="min-h-screen flex flex-col text-ink-1"
+      className={`min-h-screen flex flex-col text-ink-1 ${isLoggedIn || demoMode ? "pb-[calc(env(safe-area-inset-bottom)+4rem)] md:pb-0" : ""}`}
     >
       {isAPIworking && !isOffline && (
         <div className="w-full bg-butter text-butter-ink text-center py-2 text-sm">
           Can’t reach the data service right now. Your saved data is shown, try refreshing later
         </div>
       )}
-      <motion.div layout>
-        <AnimatePresence>
-          {showReloadBanner && (
-            settings.loadingScreen ? (
-              <ReloadModal
-                message={message}
-                onClose={() => setIsReloading(false)}
-                progressBar={progressBar}
-              />
-            ) : (
-              <motion.div
-                layout
-                initial={{ opacity: 0, y: -40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -40 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="w-full z-50 bg-blue-500 text-on-accent font-semibold shadow-lg"
-              >
-                <div className="flex flex-col items-center justify-center py-2 px-4 text-sm font-medium">
-                  <span className="whitespace-pre-wrap">{message}</span>
-
-                  {progressBar !== undefined && (
-                    <div className="w-full max-w-xl mt-2 h-2 bg-blue-300/40 rounded overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progressBar}%` }}
-                        transition={{ duration: 0.3 }}
-                        className="h-full bg-blue-100"
-                      />
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            )
-          )}
-        </AnimatePresence>
-      </motion.div>
 
       {(!isLoggedIn && !demoMode) && (
         <div className="flex-grow flex">
@@ -728,6 +674,7 @@ export default function LoginPage() {
         </>
       )}
 
+      {(isLoggedIn || demoMode) && <RefreshLine busy={isReloading} text={message} progress={progressBar} onDone={() => setMessage("")} />}
       <Footer isLoggedIn={isLoggedIn} />
     </motion.div>
   );

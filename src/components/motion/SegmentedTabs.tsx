@@ -28,7 +28,7 @@ export default function SegmentedTabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={`relative flex gap-1 rounded-2xl p-1 bg-surface-1/70 shadow-[0_1px_2px_rgb(0_0_0/0.06)] ${className}`}
+      className={`relative flex gap-1 rounded-2xl bg-surface-1 p-1 shadow-[inset_0_0_0_1px_var(--line)] ${className}`}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -40,12 +40,12 @@ export default function SegmentedTabs<T extends string>({
             onClick={() => onChange(o.value)}
             className={`relative ${size === "sm" ? "" : "flex-1"} ${pad} inline-flex items-center justify-center rounded-xl text-sm font-semibold cursor-pointer outline-none whitespace-nowrap
               focus-visible:ring-2 focus-visible:ring-blue-300 transition-colors duration-150
-              ${active ? "text-on-accent" : "text-ink-2 hover:text-ink-1"}`}
+              ${active ? "text-ink-1" : "text-ink-3 hover:text-ink-1"}`}
           >
             {active && (
               <motion.span
                 layoutId={`pill-${id}`}
-                className="absolute inset-0 rounded-xl bg-blue-500 shadow-[0_6px_14px_-6px_rgb(242_140_56/0.45)]"
+                className="absolute inset-0 rounded-xl bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

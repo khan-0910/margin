@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import config from "../../../config.json";
 import AnimatedNumber from "../motion/AnimatedNumber";
-import { statusTone } from "../motion/AttendanceRing";
 import { bunkBudget, classStatus, classesOn, lastPosted, clock, dayKey, dayOrderMap, holidaySet, nextExam, timetableDay, weekPlan } from "@/lib/home";
 import { analyzeAllCalendars } from "@/lib/analyzeCalendar";
 
@@ -36,7 +35,7 @@ function Card({ className = "", onClick, i, children }: { className?: string; on
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE, delay: i * 0.04 }}
-      className={`relative flex min-w-0 flex-col rounded-2xl bg-surface-1 p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5 ${className}`}
+      className={`relative flex min-w-0 flex-col card-soft p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5 ${className}`}
     >
       {children}
     </motion.button>
@@ -65,7 +64,8 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
   const [att, held] = String(attendancePercentage?.str || "0/0").split("/").map(Number);
   const pctOf = (c: any) => (Number(c.attendedClasses) / Number(c.totalClasses)) * 100;
   // a course with no class held yet still runs; it just has no % to colour by
-  const fillOf = (c: any) => (Number(c.totalClasses) > 0 ? statusTone(pctOf(c)).fill : "bg-ink-3/40");
+  // dots stay quiet; only a course under the line gets colour
+  const fillOf = (c: any) => (Number(c.totalClasses) > 0 && pctOf(c) < 75 ? "bg-rose-mid" : "bg-ink-3/45");
 
   const slotMap = (config as any).slotMap;
   const { holidays, order } = useMemo(() => {
@@ -133,8 +133,8 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
 
   return (
     <div className="px-3 pt-6 md:px-0">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mb-4 flex items-baseline justify-between gap-3">
-        <h1 className="text-[26px] leading-none tracking-[-0.02em] text-ink-1 md:text-[32px]">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mb-5 flex items-baseline justify-between gap-3 md:mb-6">
+        <h1 className="text-[40px] leading-none text-ink-1 md:text-[52px]">
           {DAY_NAMES[now.getDay()]}
           <span className="text-blue-500">.</span>
         </h1>
@@ -145,40 +145,33 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {/* Overall attendance */}
-        <Card i={0} onClick={go("attendance")} className="col-span-2">
+        <Card i={0} onClick={go("attendance")} className="col-span-2 lg:col-span-3">
           <Head label="Overall attendance" />
-          <div className="mt-2 flex items-end justify-between gap-4">
-            <p className={`text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums md:text-[52px] ${statusTone(overall || 100).text}`}>
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <p className={`figure text-[68px] md:text-[84px] ${overall < 75 ? "text-rose-ink" : "text-ink-1"}`}>
               <AnimatedNumber value={overall} decimals={1} />
-              <span className="ml-0.5 align-top text-[0.45em]">%</span>
+              <span className="ml-1 text-[0.42em] text-ink-3">%</span>
             </p>
-            {/* one bar per course, height = attendance */}
-            <div className="flex h-10 w-[45%] max-w-48 items-end gap-1" aria-hidden>
-              {courses.map((c: any, k: number) => (
-                <motion.span
-                  key={c.courseCode + c.slotName}
-                  className={`flex-1 rounded-t-sm ${statusTone(pctOf(c)).fill}`}
-                  initial={{ height: 0 }}
-                  animate={{ height: `${Math.max(pctOf(c), 8)}%` }}
-                  transition={{ delay: 0.2 + k * 0.03, duration: 0.5, ease: EASE }}
-                />
-              ))}
-            </div>
+            <p className={`pb-1.5 text-right text-[13px] font-semibold tabular-nums ${overall < 75 ? "text-rose-ink" : "text-ink-2"}`}>
+              {overall >= 75 ? "+" : "−"}{Math.abs(overall - 75).toFixed(1)}
+              <span className="block text-[11px] font-medium text-ink-3">{overall >= 75 ? "over the line" : "under the line"}</span>
+            </p>
           </div>
-          <p className="mt-2 text-xs text-ink-2 tabular-nums">
+          <MarginRuler overall={overall} values={courses.map((c: any) => ({ key: c.courseCode + c.slotName, pct: pctOf(c), title: c.courseTitle }))} />
+          <p className="mt-3 text-xs text-ink-2 tabular-nums">
             {att} of {held} classes · {risk.length ? `${risk.length} below 75%` : "all courses safe"}
           </p>
         </Card>
 
         {/* Next class: neutral, the neon ring marks a live class */}
-        <Card i={1} onClick={go("attendance")} className={`col-span-2 ${live ? "neon-live" : ""}`}>
+        <Card i={1} onClick={go("attendance")} className={`col-span-2 lg:col-span-1 ${live ? "neon-live" : ""}`}>
           <Head
             label={`${runsAs !== now.getDay() ? `${DAY_NAMES[runsAs]} timetable · ` : ""}${live ? "In class now" : next ? "Next class" : "Today"}`}
             aside={next && !live ? `in ${mins >= 60 ? `${Math.floor(mins / 60)} h ` : ""}${mins % 60} min` : undefined}
           />
           {next ? (
             <>
-              <p className={`mt-2 truncate text-lg font-bold leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
+              <p className={`font-display mt-2 line-clamp-2 text-[26px] leading-[1.05] ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
               <p className="mt-1 text-xs text-ink-2 tabular-nums">
                 {clock(next.start)}–{clock(next.end)} · {next.slotVenue}
                 {laterCount > 0 && ` · ${laterCount} more after`}
@@ -194,7 +187,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: EASE, delay: 0.08 }}
-          className="col-span-2 min-w-0 rounded-2xl bg-surface-1 p-4 text-ink-1 md:col-span-4 md:p-5"
+          className="col-span-2 min-w-0 card-soft p-4 text-ink-1 md:col-span-4 md:p-5"
         >
           <Head label="This week" aside={`${week.reduce((n, d) => n + d.classes.length, 0)} classes`} />
           <div className="mt-3 grid grid-cols-6 gap-1" role="tablist" aria-label="Days this week">
@@ -263,7 +256,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
         {/* Skips left this week */}
         <Card i={3} onClick={go("attendance")} className={hasSchedule ? "" : "col-span-2 md:col-span-1"}>
           <Head label="Skips this week" />
-          <p className="mt-2 text-[32px] font-extrabold leading-none tabular-nums">
+          <p className="figure mt-3 text-[48px]">
             <AnimatedNumber value={budget.total} />
           </p>
           <p className="mt-1.5 text-xs text-ink-2">
@@ -282,11 +275,11 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
             <Head label={exam ? `Next exam · ${exam.type}` : "Exams"} />
             {exam ? (
               <>
-                <p className={`mt-2 text-[32px] font-extrabold leading-none tabular-nums ${exam.days <= 1 ? "text-blue-500" : ""}`}>
+                <p className={`figure mt-3 text-[48px] ${exam.days <= 1 ? "text-blue-500" : ""}`}>
                   {exam.live ? "Now" : exam.days === 0 ? "Today" : exam.days === 1 ? "Tomorrow" : (
                     <>
                       <AnimatedNumber value={exam.days} />
-                      <span className="ml-1 text-base font-bold">days</span>
+                      <span className="ml-1.5 font-sans text-sm font-semibold text-ink-3">days</span>
                     </>
                   )}
                 </p>
@@ -331,6 +324,42 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
           </Card>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The app's namesake: a ruler with the 75% line, one tick per course, an orange marker for you */
+function MarginRuler({ overall, values }: { overall: number; values: { key: string; pct: number; title: string }[] }) {
+  const low = Math.min(overall, ...values.map((v) => v.pct));
+  const lo = Math.max(0, Math.min(50, Math.floor((low - 5) / 10) * 10));
+  const x = (p: number) => `${((Math.min(Math.max(p, lo), 100) - lo) / (100 - lo)) * 100}%`;
+  const ticks = Array.from({ length: (100 - lo) / 5 + 1 }, (_, k) => lo + k * 5);
+  return (
+    <div className="relative mt-4 h-11" aria-label={`Overall ${overall.toFixed(1)}%, the line is 75%`}>
+      <span className="absolute inset-x-0 top-[22px] h-px bg-line" />
+      {ticks.map((t) => (
+        <span key={t} className={`absolute w-px -translate-x-1/2 ${t === 75 ? "top-[10px] h-[25px] bg-ink-3" : t % 10 === 0 ? "top-[18px] h-[9px] bg-ink-3/40" : "top-[20px] h-[5px] bg-ink-3/25"}`} style={{ left: x(t) }} />
+      ))}
+      {[lo, 75, 100].map((t) => (
+        <span key={t} className={`absolute top-[34px] -translate-x-1/2 text-[10px] tabular-nums ${t === 75 ? "font-semibold text-ink-2" : "text-ink-3"}`} style={{ left: x(t) }}>{t}</span>
+      ))}
+      {values.map((v, k) => (
+        <motion.span
+          key={v.key}
+          title={`${v.title} · ${v.pct.toFixed(0)}%`}
+          className={`absolute top-[19px] h-[7px] w-[7px] -translate-x-1/2 rounded-full ring-2 ring-surface-1 ${v.pct < 75 ? "bg-rose-mid" : "bg-ink-2/70"}`}
+          style={{ left: x(v.pct) }}
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.35 + k * 0.04, type: "spring", stiffness: 500, damping: 24 }}
+        />
+      ))}
+      <motion.span
+        className="absolute top-[6px] h-[33px] w-[3px] -translate-x-1/2 rounded-full bg-blue-500"
+        initial={{ left: x(75), opacity: 0 }}
+        animate={{ left: x(overall), opacity: 1 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.15 }}
+      />
     </div>
   );
 }
