@@ -46,34 +46,52 @@
 }
 
 :root {
+  /* One theme: an oxblood page, blush cards. Text on the page is cream; anything inside a card switches to dark ink (see "card scope" below) */
   --radius: 1rem;
-  --background: #f4ecdd;
-  --foreground: #13213a;
-  --card: #fbf6ec; --card-foreground: #13213a;
-  --popover: #fbf6ec; --popover-foreground: #13213a;
-  --primary: #e0702a; --primary-foreground: #13213a;
-  --secondary: #ece2cf; --secondary-foreground: #13213a;
-  --muted: #ece2cf; --muted-foreground: #45506a;
-  --accent: #ece2cf; --accent-foreground: #13213a;
-  --destructive: #93362b;
-  --border: rgb(19 33 58 / 0.11); --input: rgb(19 33 58 / 0.11); --ring: #e0702a;
-  --chart-1: #5fae80; --chart-2: #d9a531; --chart-3: #e2685b; --chart-4: #5c88cc; --chart-5: #e0702a;
-  --sidebar: #fbf6ec; --sidebar-foreground: #13213a; --sidebar-primary: #e0702a; --sidebar-primary-foreground: #13213a;
-  --sidebar-accent: #ece2cf; --sidebar-accent-foreground: #13213a; --sidebar-border: rgb(19 33 58 / 0.11); --sidebar-ring: #e0702a;
+  --background: #7a1f2b;
+  --foreground: #f7efe2;
+  --card: #f3cec7; --card-foreground: #2b1216;
+  --popover: #f3cec7; --popover-foreground: #2b1216;
+  --primary: #7a1f2b; --primary-foreground: #f7efe2;
+  --secondary: #e8b9b1; --secondary-foreground: #2b1216;
+  --muted: #e8b9b1; --muted-foreground: #5e3a3e;
+  --accent: #e8b9b1; --accent-foreground: #2b1216;
+  --destructive: #8a170f;
+  --border: rgb(43 18 22 / 0.12); --input: rgb(43 18 22 / 0.14); --ring: #f2b84b;
+  --chart-1: #1d7a48; --chart-2: #b8861b; --chart-3: #c4271b; --chart-4: #2f6fd0; --chart-5: #7a1f2b;
+  --sidebar: #f3cec7; --sidebar-foreground: #2b1216; --sidebar-primary: #7a1f2b; --sidebar-primary-foreground: #f7efe2;
+  --sidebar-accent: #e8b9b1; --sidebar-accent-foreground: #2b1216; --sidebar-border: rgb(43 18 22 / 0.12); --sidebar-ring: #f2b84b;
 
-  --hl-mint: #d3eadb;   --hl-mint-ink: #225f42;
-  --hl-butter: #f4e1a4; --hl-butter-ink: #6f520c;
-  --hl-rose: #f5d0c9;   --hl-rose-ink: #93362b;
-  --hl-sky: #d4e0f1;    --hl-sky-ink: #2a4a80;
-  --hl-lilac: #e6dccb;  --hl-lilac-ink: #33405a;
-  --hl-peach: #f7d6bd;  --hl-peach-ink: #874015;
-  --hl-mint-mid: #5fae80; --hl-butter-mid: #d9a531; --hl-rose-mid: #e2685b; --hl-sky-mid: #5c88cc;
-  --surface-1: #fbf6ec; --surface-2: #ece2cf; --line: rgb(19 33 58 / 0.11);
-  --ink-1: #13213a; --ink-2: #45506a; --ink-3: #666c7c;
-  --on-accent: #13213a;
-  --page-wash: #f4ecdd;
-  --card-shadow: 0 1px 2px rgb(19 33 58 / 0.05), 0 10px 24px -12px rgb(19 33 58 / 0.18);
+  /* attendance colours, tuned for blush cards */
+  --hl-mint: #cde8d4;   --hl-mint-ink: #124e2c;
+  --hl-butter: #f4dfa0; --hl-butter-ink: #634807;
+  --hl-rose: #f7c1b8;   --hl-rose-ink: #8a170f;
+  --hl-sky: #d0def3;    --hl-sky-ink: #234a86;
+  --hl-lilac: #ead3cf;  --hl-lilac-ink: #3d2226;
+  --hl-peach: #f6d2bd;  --hl-peach-ink: #7a3a12;
+  --hl-mint-mid: #1d7a48; --hl-butter-mid: #c9961f; --hl-rose-mid: #c4271b; --hl-sky-mid: #2f6fd0;
+  --surface-1: #f3cec7; --surface-2: #e8b9b1; --line: rgb(247 239 226 / 0.14);
+  --ink-1: #f7efe2; --ink-2: rgb(247 239 226 / 0.8); --ink-3: rgb(247 239 226 / 0.62);
+  --on-accent: #f7efe2;
+  --marker: #f2b84b;
+  --page-wash: #7a1f2b;
+  --card-shadow: none;
 }
+
+/* Card scope: blush surfaces carry dark ink. Custom properties are re-declared so every token utility inside picks them up */
+.card-soft, [class^="bg-surface"], [class*=" bg-surface"], [class^="bg-white"], [class*=" bg-white"],
+[class^="bg-card"], [class*=" bg-card"], [class^="bg-popover"], [class*=" bg-popover"],
+[class*=" bg-gray-50"], [class*=" bg-gray-100"], [class*=" bg-gray-200"], .fixed.inset-0.bg-background {
+  --ink-1: #2b1216; --ink-2: #5e3a3e; --ink-3: #7d5a5e; --foreground: #2b1216; --line: rgb(43 18 22 / 0.1);
+  --color-ink-1: #2b1216; --color-ink-2: #5e3a3e; --color-ink-3: #7d5a5e; --color-line: rgb(43 18 22 / 0.1);
+}
+@layer base {
+  .card-soft, [class^="bg-surface"], [class*=" bg-surface"], [class^="bg-white"], [class*=" bg-white"],
+  [class^="bg-card"], [class*=" bg-card"], [class^="bg-popover"], [class*=" bg-popover"],
+  [class*=" bg-gray-50"], [class*=" bg-gray-100"], [class*=" bg-gray-200"] { color: var(--ink-1); }
+}
+/* full-screen pages (Settings, Privacy, Stored data) sit on blush, not on the oxblood page */
+.fixed.inset-0.bg-background { background: var(--surface-1); color: var(--ink-1); }
 
 .dark {
   --radius: 1rem;
@@ -194,8 +212,8 @@
   --color-zinc-50: #fbf6ec; --color-zinc-100: #f4ecdd; --color-zinc-200: #e5dac6; --color-zinc-300: #cbbfa9; --color-zinc-400: #a39c8f; --color-zinc-500: #7e7f86; --color-zinc-600: #5a6377; --color-zinc-700: #3a4760; --color-zinc-800: #1c2e48; --color-zinc-900: #15243a; --color-zinc-950: #0e1a2b;
   --color-stone-50: #fbf6ec; --color-stone-100: #f4ecdd; --color-stone-200: #e5dac6; --color-stone-300: #cbbfa9; --color-stone-400: #a39c8f; --color-stone-500: #7e7f86; --color-stone-600: #5a6377; --color-stone-700: #3a4760; --color-stone-800: #1c2e48; --color-stone-900: #15243a; --color-stone-950: #0e1a2b;
 
-  /* Accent: signal orange (mapped onto blue so old screens follow) */
-  --color-blue-50: #fef3e8; --color-blue-100: #fde3c9; --color-blue-200: #fac896; --color-blue-300: #f6aa66; --color-blue-400: #f49a4e; --color-blue-500: #f28c38; --color-blue-600: #ec7b22; --color-blue-700: #c9621a; --color-blue-800: #a04e17; --color-blue-900: #7a3c14; --color-blue-950: #4a230b;
+  /* Accent: oxblood inside cards (mapped onto blue so old screens follow); gold --marker is for things on the page */
+  --color-blue-50: #f8eaea; --color-blue-100: #f0d3d6; --color-blue-200: #d99aa2; --color-blue-300: #b65a66; --color-blue-400: #9a3341; --color-blue-500: #7a1f2b; --color-blue-600: #6a1a25; --color-blue-700: #5a1520; --color-blue-800: #48111a; --color-blue-900: #350c13; --color-blue-950: #22070c;
   --color-orange-50: #fef3e8; --color-orange-100: #fde3c9; --color-orange-200: #fac896; --color-orange-300: #f6aa66; --color-orange-400: #f49a4e; --color-orange-500: #f28c38; --color-orange-600: #ec7b22; --color-orange-700: #c9621a; --color-orange-800: #a04e17; --color-orange-900: #7a3c14; --color-orange-950: #4a230b;
   --color-indigo-50: #fef3e8; --color-indigo-100: #fde3c9; --color-indigo-200: #fac896; --color-indigo-300: #f6aa66; --color-indigo-400: #f49a4e; --color-indigo-500: #f28c38; --color-indigo-600: #ec7b22; --color-indigo-700: #c9621a; --color-indigo-800: #a04e17; --color-indigo-900: #7a3c14; --color-indigo-950: #4a230b;
 

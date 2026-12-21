@@ -54,7 +54,7 @@ export default function LoginForm({
         <AttendanceStrip />
         <motion.div {...rise(0)} className="mt-7 text-center">
           <h1 className="text-[44px] leading-none tracking-[-0.03em]">
-            Margin<span className="text-blue-500">.</span>
+            Margin<span className="text-[var(--marker)]">.</span>
           </h1>
           <p className="mt-3 text-[15px] font-medium text-ink-2">Your VTOP, made readable</p>
         </motion.div>

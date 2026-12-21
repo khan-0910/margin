@@ -7,11 +7,7 @@ import type { Viewport, Metadata } from "next";
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4ecdd" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1a2b" },
-    { media: "(prefers-color-scheme: midnight)", color: "#070d18" },
-  ],
+  themeColor: "#7a1f2b",
   width: "device-width",
   initialScale: 1.0,
   maximumScale: 1.0,
@@ -75,10 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          enableSystem
+          forcedTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
-          value={{ light: "light", dark: "dark", midnight: "midnight" }}
         >
           <SmoothScroll>{children}</SmoothScroll>
         </ThemeProvider>

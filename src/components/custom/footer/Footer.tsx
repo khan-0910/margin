@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { IconToggle } from "../toggle";
 import { Button } from "../../ui/button";
 import DataPage from "./DataPage";
 import PrivacyPolicyPage from "./PrivacyPolicy";
@@ -73,7 +72,6 @@ export default function Footer({ isLoggedIn }: FooterProps) {
           <button onClick={openStoragePage} className="h-9 rounded-xl px-3 text-xs font-semibold text-ink-2 transition-colors hover:text-ink-1">
             Stored data
           </button>
-          <IconToggle />
         </div>
       </div>
     </footer>

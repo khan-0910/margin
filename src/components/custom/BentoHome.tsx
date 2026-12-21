@@ -136,7 +136,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mb-4 flex items-baseline justify-between gap-3">
         <h1 className="text-[26px] leading-none tracking-[-0.02em] text-ink-1 md:text-[32px]">
           {DAY_NAMES[now.getDay()]}
-          <span className="text-blue-500">.</span>
+          <span className="text-[var(--marker)]">.</span>
         </h1>
         <p className="text-xs font-semibold text-ink-3 tabular-nums">
           {now.toLocaleDateString("en-US", { day: "numeric", month: "short" })} · {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
