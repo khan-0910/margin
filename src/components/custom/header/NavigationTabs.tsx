@@ -2,8 +2,16 @@
 import { useState } from "react";
 import Wordmark from "@/components/brand/Wordmark";
 import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import SegmentedTabs from "../../motion/SegmentedTabs";
 import SettingsPage from "./SettingsPage";
+
+const TABS = [
+  { value: "home", label: "Today" },
+  { value: "attendance", label: "Attendance" },
+  { value: "exams", label: "Exams" },
+  { value: "hostel", label: "Hostel" },
+];
 
 export default function NavigationTabs({
   activeTab,
@@ -62,17 +70,13 @@ export default function NavigationTabs({
       )}
       <Wordmark className="shrink-0 mr-auto md:mr-6" />
 
+      {/* desktop: tabs in the header */}
       <SegmentedTabs
         size="lg"
-        className="order-last w-full md:order-none md:w-[380px]"
+        className="hidden md:flex md:w-[380px]"
         value={activeTab}
         onChange={setActiveTab}
-        options={[
-          { value: "home", label: "Today" },
-          { value: "attendance", label: "Attendance" },
-          { value: "exams", label: "Exams" },
-          { value: "hostel", label: "Hostel" },
-        ]}
+        options={TABS}
       />
 
       <div className="flex items-center gap-1 md:ml-auto">
@@ -90,6 +94,30 @@ export default function NavigationTabs({
         </button>
       </div>
       </div>
+
+      {/* phone: tabs at the bottom, under the thumb. Portal to body so nothing above can trap the fixed bar */}
+      {typeof document !== "undefined" && createPortal(
+        <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] md:hidden">
+          <div role="tablist" className="mx-auto grid h-14 max-w-md grid-cols-4">
+            {TABS.map((t) => {
+              const on = t.value === activeTab;
+              return (
+                <button
+                  key={t.value}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setActiveTab(t.value)}
+                  className={`relative flex items-center justify-center text-[13px] font-semibold outline-none transition-colors focus-visible:text-ink-1 ${on ? "text-ink-1" : "text-ink-3"}`}
+                >
+                  {on && <motion.span layoutId="bottom-tab" className="absolute top-0 h-0.5 w-8 rounded-full bg-blue-500" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>,
+        document.body
+      )}
     </div>
   );
 }

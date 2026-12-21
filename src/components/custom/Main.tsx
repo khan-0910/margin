@@ -588,7 +588,7 @@ export default function LoginPage() {
 
   return (
     <motion.div
-      className="min-h-screen flex flex-col text-ink-1"
+      className={`min-h-screen flex flex-col text-ink-1 ${isLoggedIn || demoMode ? "pb-[calc(env(safe-area-inset-bottom)+3.5rem)] md:pb-0" : ""}`}
     >
       {isAPIworking && !isOffline && (
         <div className="w-full bg-butter text-butter-ink text-center py-2 text-sm">

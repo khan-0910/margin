@@ -145,7 +145,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {/* Overall attendance */}
-        <Card i={0} onClick={go("attendance")} className="col-span-2">
+        <Card i={0} onClick={go("attendance")} className="col-span-2 lg:col-span-3">
           <Head label="Overall attendance" />
           <div className="mt-2 flex items-end justify-between gap-4">
             <p className={`text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums md:text-[52px] ${statusTone(overall || 100).text}`}>
@@ -171,14 +171,14 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
         </Card>
 
         {/* Next class: neutral, the neon ring marks a live class */}
-        <Card i={1} onClick={go("attendance")} className={`col-span-2 ${live ? "neon-live" : ""}`}>
+        <Card i={1} onClick={go("attendance")} className={`col-span-2 lg:col-span-1 ${live ? "neon-live" : ""}`}>
           <Head
             label={`${runsAs !== now.getDay() ? `${DAY_NAMES[runsAs]} timetable · ` : ""}${live ? "In class now" : next ? "Next class" : "Today"}`}
             aside={next && !live ? `in ${mins >= 60 ? `${Math.floor(mins / 60)} h ` : ""}${mins % 60} min` : undefined}
           />
           {next ? (
             <>
-              <p className={`mt-2 truncate text-lg font-bold leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
+              <p className={`mt-2 line-clamp-2 text-lg font-bold leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
               <p className="mt-1 text-xs text-ink-2 tabular-nums">
                 {clock(next.start)}–{clock(next.end)} · {next.slotVenue}
                 {laterCount > 0 && ` · ${laterCount} more after`}

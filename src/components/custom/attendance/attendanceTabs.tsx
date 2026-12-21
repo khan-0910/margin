@@ -163,7 +163,9 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
   const quietBtn = "inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface-1 px-3 text-sm text-ink-1 transition-colors duration-150 hover:bg-surface-2 cursor-pointer";
 
   return (
-    <div className="grid grid-cols-1 gap-4">
+    // desktop: course cards left, planner right; phone: one column as before
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3 px-3 md:px-0">
         <h2 className="text-2xl text-ink-1">This week</h2>
         <div className="flex gap-2">
@@ -185,7 +187,7 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
 
       <motion.div
         key={activeDay}
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 px-3 md:px-0"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 px-3 md:px-0"
         initial="hidden"
         animate="show"
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}
@@ -228,7 +230,8 @@ export default function AttendanceTabs({ data, activeDay, setActiveDay, calendar
           <span>Biometric log, last 7 days</span>
         </button>
       </div>
-      <div className="mt-6 min-w-0 pb-4">
+    </div>
+      <div className="mt-6 min-w-0 pb-4 lg:sticky lg:top-20 lg:mt-4">
         <OverallAttendancePredictor
           attendanceData={data.attendance}
           analyzeCalendars={results}
