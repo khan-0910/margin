@@ -46,31 +46,31 @@
 }
 
 :root, html.dark {
-  /* One theme: an oxblood page with black cards. Cream text everywhere, red accent inside cards, gold marker on the page */
+  /* One theme: an oxblood page with pitch black cards. Cream text everywhere, red accent inside cards, gold marker on the page */
   --radius: 1rem;
   --background: #7a1f2b;
   --foreground: #f4efe8;
-  --card: #18181c; --card-foreground: #f4efe8;
-  --popover: #18181c; --popover-foreground: #f4efe8;
+  --card: #000000; --card-foreground: #f4efe8;
+  --popover: #000000; --popover-foreground: #f4efe8;
   --primary: #e3263b; --primary-foreground: #fff4f0;
-  --secondary: #24242a; --secondary-foreground: #f4efe8;
-  --muted: #24242a; --muted-foreground: #bdb8b1;
-  --accent: #24242a; --accent-foreground: #f4efe8;
+  --secondary: #161616; --secondary-foreground: #f4efe8;
+  --muted: #161616; --muted-foreground: #bdb8b1;
+  --accent: #161616; --accent-foreground: #f4efe8;
   --destructive: #ff7b6e;
   --border: rgb(255 255 255 / 0.08); --input: rgb(255 255 255 / 0.1); --ring: #f2b84b;
   --chart-1: #5fe39a; --chart-2: #f5c84b; --chart-3: #ff7b6e; --chart-4: #7fb8ff; --chart-5: #e3263b;
-  --sidebar: #18181c; --sidebar-foreground: #f4efe8; --sidebar-primary: #e3263b; --sidebar-primary-foreground: #fff4f0;
-  --sidebar-accent: #24242a; --sidebar-accent-foreground: #f4efe8; --sidebar-border: rgb(255 255 255 / 0.08); --sidebar-ring: #f2b84b;
+  --sidebar: #000000; --sidebar-foreground: #f4efe8; --sidebar-primary: #e3263b; --sidebar-primary-foreground: #fff4f0;
+  --sidebar-accent: #161616; --sidebar-accent-foreground: #f4efe8; --sidebar-border: rgb(255 255 255 / 0.08); --sidebar-ring: #f2b84b;
 
   /* attendance colours, bright for black cards; a miss is coral so it never reads as the red accent */
   --hl-mint: rgb(95 227 154 / 0.14);   --hl-mint-ink: #8ff0b6;
   --hl-butter: rgb(245 200 75 / 0.14); --hl-butter-ink: #f7d67a;
   --hl-rose: rgb(255 123 110 / 0.14);  --hl-rose-ink: #ffa79c;
   --hl-sky: rgb(127 184 255 / 0.14);   --hl-sky-ink: #a9cdff;
-  --hl-lilac: #24242a;                 --hl-lilac-ink: #e9e3da;
+  --hl-lilac: #161616;                 --hl-lilac-ink: #e9e3da;
   --hl-peach: rgb(255 160 100 / 0.14); --hl-peach-ink: #ffbf94;
   --hl-mint-mid: #5fe39a; --hl-butter-mid: #f5c84b; --hl-rose-mid: #ff7b6e; --hl-sky-mid: #7fb8ff;
-  --surface-1: #18181c; --surface-2: #24242a; --line: rgb(255 255 255 / 0.08);
+  --surface-1: #000000; --surface-2: #161616; --line: rgb(255 255 255 / 0.08);
   --ink-1: #f4efe8; --ink-2: #bdb8b1; --ink-3: #86827c;
   --on-accent: #fff4f0;
   --marker: #f2b84b;
@@ -79,7 +79,7 @@
 }
 
 /* full-screen pages (Settings, Privacy, Stored data) sit on black, not on the oxblood page */
-.fixed.inset-0.bg-background { background: #111114; }
+.fixed.inset-0.bg-background { background: #000000; }
 
 .dark {
   --radius: 1rem;
