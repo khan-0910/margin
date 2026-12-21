@@ -70,7 +70,13 @@ export default function NavigationTabs({
         />,
         document.body
       )}
-      <Wordmark className="shrink-0 mr-auto md:mr-6" />
+      <button
+        onClick={() => { setActiveTab("home"); window.scrollTo({ top: 0 }); }}
+        aria-label="Go to Today"
+        className="shrink-0 mr-auto md:mr-6 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--marker)]"
+      >
+        <Wordmark />
+      </button>
 
       {/* desktop: tabs in the header */}
       <SegmentedTabs
