@@ -31,7 +31,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
     }, [currSemesterID]);
 
     return (
-        <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-start overflow-y-auto p-6">
+        <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-start overflow-y-auto overscroll-contain p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
             <div className="w-full flex justify-between items-center mb-6 max-w-3xl">
                 <h2 className="text-2xl text-ink-1">
                     Settings

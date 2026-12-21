@@ -42,7 +42,8 @@ export default function NavigationTabs({
   return (
     <div className="sticky top-0 z-40 w-full bg-background">
       <div className="mx-auto flex flex-wrap md:flex-nowrap md:h-16 max-w-6xl items-center gap-x-2 gap-y-2 px-3 py-2 md:py-0 md:px-6">
-      {showSettingsPage && (
+      {/* portal: inside the sticky header it can't sit above the phone tab bar */}
+      {showSettingsPage && createPortal(
         <SettingsPage
           handleClose={() => setShowSettingsPage(false)}
           currSemesterID={currSemesterID}
@@ -66,7 +67,8 @@ export default function NavigationTabs({
               localStorage.setItem("settings", JSON.stringify({ ...settings, loadingScreen: val }))
             }
           }
-        />
+        />,
+        document.body
       )}
       <Wordmark className="shrink-0 mr-auto md:mr-6" />
 
