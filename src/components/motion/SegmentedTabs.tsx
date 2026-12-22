@@ -45,7 +45,7 @@ export default function SegmentedTabs<T extends string>({
             {active && (
               <motion.span
                 layoutId={`pill-${id}`}
-                className="absolute inset-0 rounded-xl bg-blue-500 shadow-[0_6px_14px_-6px_rgb(242_140_56/0.45)]"
+                className="absolute inset-0 rounded-xl bg-blue-500"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

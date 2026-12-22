@@ -59,7 +59,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                         id="semesterSelect"
                         value={selectedSemester}
                         onChange={(e) => setSelectedSemester(e.target.value)}
-                        className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-slate-800 midnight:bg-black text-gray-800 dark:text-gray-200 midnight:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-slate-800 midnight:bg-black text-gray-800 dark:text-gray-200 midnight:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-300"
                     >
                         {config.semesterIDs?.map((id: string, index: number) => (
                             <option key={index} value={id}>
@@ -101,7 +101,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                         className="w-full px-4 py-2 mb-3 border border-gray-300 dark:border-gray-700
                                 rounded-lg bg-white dark:bg-slate-800 midnight:bg-black
                                 text-gray-800 dark:text-gray-200 midnight:text-gray-100
-                                focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                focus:outline-none focus:ring-2 focus:ring-blue-300"
                     />
 
                     <div className="relative">
@@ -113,7 +113,7 @@ export default function SettingsPage({ handleClose, currSemesterID, setCurrSemes
                             className="w-full px-4 py-2 pr-12 border border-gray-300 dark:border-gray-700
                                 rounded-lg bg-white dark:bg-slate-800 midnight:bg-black
                                 text-gray-800 dark:text-gray-200 midnight:text-gray-100
-                                focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                focus:outline-none focus:ring-2 focus:ring-blue-300"
                         />
 
                         <button

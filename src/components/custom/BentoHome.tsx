@@ -36,7 +36,7 @@ function Card({ className = "", onClick, i, children }: { className?: string; on
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE, delay: i * 0.04 }}
-      className={`comic relative flex min-w-0 flex-col rounded-2xl bg-surface-1 p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5 ${className}`}
+      className={`comic relative flex min-w-0 flex-col rounded-2xl bg-surface-1 p-4 text-left text-ink-1 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-300 md:p-5 ${className}`}
     >
       {children}
     </motion.button>
@@ -178,7 +178,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
           />
           {next ? (
             <>
-              <p className={`font-display mt-2 line-clamp-2 text-lg leading-snug md:text-xl ${live ? "text-blue-500" : ""}`}>{next.courseTitle}</p>
+              <p className={`font-display mt-2 line-clamp-2 text-lg leading-snug md:text-xl ${live ? "text-blue-300" : ""}`}>{next.courseTitle}</p>
               <p className="mt-1 text-xs text-ink-2 tabular-nums">
                 {clock(next.start)}–{clock(next.end)} · {next.slotVenue}
                 {laterCount > 0 && ` · ${laterCount} more after`}
@@ -207,9 +207,9 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
                   role="tab"
                   aria-selected={on}
                   onClick={() => setPickedDay(k)}
-                  className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 ${on ? "bg-surface-2" : "hover:bg-surface-2/60"} ${d.past && !on ? "opacity-50" : ""}`}
+                  className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-300 ${on ? "bg-surface-2" : "hover:bg-surface-2/60"} ${d.past && !on ? "opacity-50" : ""}`}
                 >
-                  <span className={`text-[11px] font-semibold ${d.isToday ? "text-blue-500" : "text-ink-3"}`}>
+                  <span className={`text-[11px] font-semibold ${d.isToday ? "text-blue-300" : "text-ink-3"}`}>
                     {d.date.toLocaleDateString("en-US", { weekday: "short" })}
                   </span>
                   <span className={`grid h-7 w-7 place-items-center rounded-full text-sm font-display tabular-nums ${d.isToday ? "bg-blue-500 text-on-accent" : ""}`}>{d.date.getDate()}</span>
@@ -282,7 +282,7 @@ export default function BentoHome({ attendance, attendancePercentage, hostelData
             <Head label={exam ? `Next exam · ${exam.type}` : "Exams"} />
             {exam ? (
               <>
-                <p className={`mt-2 text-[32px] font-extrabold leading-none tabular-nums ${exam.days <= 1 ? "text-blue-500" : ""}`}>
+                <p className={`mt-2 text-[32px] font-extrabold leading-none tabular-nums ${exam.days <= 1 ? "text-blue-300" : ""}`}>
                   {exam.live ? "Now" : exam.days === 0 ? "Today" : exam.days === 1 ? "Tomorrow" : (
                     <>
                       <AnimatedNumber value={exam.days} />

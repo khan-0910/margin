@@ -262,9 +262,9 @@ export default function PopupCard({ a, setExpandedIdx, dayCardsMap, analyzeCalen
                                 key={i}
                                 className={
                                     d.status.toLowerCase() === "absent"
-                                        ? "text-red-500"
+                                        ? "text-rose-ink"
                                         : d.status.toLowerCase() === "present"
-                                            ? "text-green-500"
+                                            ? "text-mint-ink"
                                             : d.status.toLowerCase() === "on duty"
                                                 ? "text-yellow-500"
                                                 : "text-gray-700 dark:text-gray-300 midnight:text-gray-300"

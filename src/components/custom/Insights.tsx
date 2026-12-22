@@ -15,7 +15,7 @@ const LABEL = "text-xs font-semibold text-ink-3";
 function Reveal({ label, open, onToggle, footer, children }: { label: string; open: boolean; onToggle: () => void; footer?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className={`${CARD} flex flex-col p-0! md:p-0!`}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex-1 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:p-5">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex-1 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-300 md:p-5">
         <span className={`flex items-center justify-between ${LABEL}`}>
           <span>{label}</span>
           <span>{open ? "Hide" : "Show"}</span>
@@ -126,7 +126,7 @@ export function StreakCard({ attendance }: Record<string, any>) {
         <span className="tabular-nums">Best {streak.best}</span>
       </div>
       <p className="mt-2 flex items-baseline gap-2">
-        <span className={`text-[28px] font-extrabold leading-none tabular-nums ${streak.current ? "text-blue-500" : ""}`}>
+        <span className={`text-[28px] font-extrabold leading-none tabular-nums ${streak.current ? "text-blue-300" : ""}`}>
           <AnimatedNumber value={streak.current} />
         </span>
         <span className="text-xs font-semibold text-ink-2">
@@ -153,7 +153,7 @@ export function StreakCard({ attendance }: Record<string, any>) {
 export function ODCard({ ODhoursData, setODhoursIsOpen }: Record<string, any>) {
   const total = Array.isArray(ODhoursData) ? ODhoursData.reduce((s: number, d: any) => s + (d.total || 0), 0) : 0;
   return (
-    <button type="button" onClick={() => setODhoursIsOpen(true)} className={`${CARD} text-left outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-500`}>
+    <button type="button" onClick={() => setODhoursIsOpen(true)} className={`${CARD} text-left outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-blue-300`}>
       <div className={`flex items-center justify-between ${LABEL}`}>
         <span>OD hours</span>
         <span>&rsaquo;</span>

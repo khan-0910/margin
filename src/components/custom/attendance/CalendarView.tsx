@@ -209,7 +209,7 @@ export default function CalendarView({ calendars, calendarType, handleCalendarFe
                                     key={date}
                                     className={`relative flex flex-col items-start justify-start p-3 h-42 border-b border-r border-line
                                         ${bgClass}
-                                        ${isToday ? "ring-2 ring-inset ring-blue-500" : ""}
+                                        ${isToday ? "ring-2 ring-inset ring-blue-300" : ""}
                                 `}
                                 >
                                     <div className="w-full flex items-center justify-between">

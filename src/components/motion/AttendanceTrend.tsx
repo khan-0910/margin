@@ -49,7 +49,7 @@ export default function AttendanceTrend({ entries }: { entries: Entry[] }) {
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.pct).toFixed(1)}`).join(" ");
   const area = n ? `${line} L${x(n - 1)},${H - PB} L${x(0)},${H - PB} Z` : "";
   const last = points[n - 1];
-  const color = "var(--color-blue-500)";
+  const color = "var(--color-blue-300)";
 
   useGSAP(
     () => {

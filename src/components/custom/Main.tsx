@@ -574,9 +574,9 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-5">
           <p className="text-[32px] font-bold tracking-[-0.03em] text-ink-1">Margin<span className="text-[var(--marker)]">.</span></p>
-          <div className="h-1 w-28 overflow-hidden rounded-full bg-blue-500/20">
+          <div className="h-1 w-28 overflow-hidden rounded-full bg-blue-300/20">
             <motion.div
-              className="h-full w-1/3 rounded-full bg-blue-500"
+              className="h-full w-1/3 rounded-full bg-blue-300"
               animate={{ x: ["-100%", "300%"] }}
               transition={{ duration: 1.2, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
             />

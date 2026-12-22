@@ -218,7 +218,7 @@ export default function Files() {
                                                             href={getDownloadUrl(file.fileID)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="p-1 rounded-md border border-transparent hover:border-blue-500 
+                                                            className="p-1 rounded-md border border-transparent hover:border-blue-300 
                                                             text-blue-600 dark:text-blue-400 midnight:text-blue-300"
                                                         >
                                                             <span className="text-xs font-semibold">View</span>
@@ -226,7 +226,7 @@ export default function Files() {
                                                         
                                                         <button
                                                             onClick={() => handleDownload(file)}
-                                                            className="p-1 rounded-md border border-transparent hover:border-blue-500 
+                                                            className="p-1 rounded-md border border-transparent hover:border-blue-300 
                                                                 text-blue-600 dark:text-blue-400 midnight:text-blue-300"
                                                         >
                                                             <span className="text-xs font-semibold">Download</span>

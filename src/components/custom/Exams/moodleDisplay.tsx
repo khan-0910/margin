@@ -115,7 +115,7 @@ export default function MoodleDisplay({ moodleData, handleFetchMoodle, setMoodle
                                 ) : (
                                     <button
                                         onClick={() => setHiddenState(item.url, false)}
-                                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800"
+                                        className="inline-flex items-center gap-1 text-xs text-blue-300 hover:text-blue-200"
                                     >
                                         Unhide
                                     </button>
@@ -181,7 +181,7 @@ export function MoodleUserPassForm({ handleFetchMoodle, IDs }) {
                         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                         dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
                         midnight:bg-surface-1 midnight:text-gray-100
-                        focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                        focus:outline-none focus:ring-2 focus:ring-blue-300 transition"
                         placeholder="Enter Moodle username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
@@ -199,7 +199,7 @@ export function MoodleUserPassForm({ handleFetchMoodle, IDs }) {
                         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                         dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
                         midnight:bg-surface-1 midnight:text-gray-100
-                        focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                        focus:outline-none focus:ring-2 focus:ring-blue-300 transition"
                         placeholder="Enter Moodle password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}

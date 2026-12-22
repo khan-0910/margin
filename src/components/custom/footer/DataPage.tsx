@@ -68,7 +68,7 @@ function LocalStorageItem({ storageKey, value, onDelete }: LocalStorageItemProps
                 <div className="flex items-center gap-2 ml-3">
                     <button
                         onClick={() => {navigator.clipboard.writeText(parsedValue); setCopied(true); setTimeout(() => setCopied(false), 2000);}}
-                        className="hover:cursor-pointer text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 midnight:hover:text-blue-400 transition cursor-pointer"
+                        className="hover:cursor-pointer text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 midnight:hover:text-blue-400 transition cursor-pointer"
                     >
                         <span className="text-xs font-semibold">{copied ? "Copied" : "Copy"}</span>
                     </button>

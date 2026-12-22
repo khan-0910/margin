@@ -13,7 +13,7 @@ function AttendanceStrip() {
       {STRIP.map((v, i) => (
         <motion.span
           key={i}
-          className={`h-5 w-2.5 rounded-[3px] ${v ? "bg-ink-1" : "bg-blue-500"}`}
+          className={`h-5 w-2.5 rounded-[3px] ${v ? "bg-ink-1" : "bg-rose-mid"}`}
           initial={reduce ? false : { scaleY: 0.2, opacity: 0 }}
           animate={{ scaleY: 1, opacity: v ? 0.9 : 1 }}
           transition={{ delay: 0.25 + i * 0.045, type: "spring", stiffness: 500, damping: 22 }}
@@ -101,7 +101,7 @@ export default function LoginForm({
             disabled={isLoading}
             whileHover={!isLoading ? { y: -1 } : undefined}
             whileTap={!isLoading ? { scale: 0.98 } : undefined}
-            className="relative mt-6 h-12 w-full overflow-hidden rounded-xl bg-blue-500 text-[15px] font-bold text-on-accent shadow-[0_8px_20px_-8px_rgb(242_140_56/0.45)] transition-colors duration-150 hover:bg-blue-400 disabled:cursor-wait"
+            className="relative mt-6 h-12 w-full overflow-hidden rounded-xl bg-blue-500 text-[15px] font-bold text-on-accent transition-colors duration-150 hover:bg-blue-600 disabled:cursor-wait"
           >
             {isLoading && (
               <motion.span

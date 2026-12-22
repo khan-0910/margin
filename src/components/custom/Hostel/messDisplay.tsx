@@ -180,7 +180,7 @@ export default function MessDisplay({ hostelData, handleHostelDetailsFetch }) {
                 <motion.div
                   key={m.key}
                   variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } } }}
-                  className={`card-soft relative p-5 text-ink-1 ${isNow ? "ring-2 ring-blue-500" : ""}`}
+                  className={`card-soft relative p-5 text-ink-1 ${isNow ? "ring-2 ring-blue-300" : ""}`}
                 >
                   <p className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-400">{fmt(m.from)} – {fmt(m.to)}</p>
                   <div className="mt-1 flex items-center justify-between gap-2">

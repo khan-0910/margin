@@ -261,7 +261,7 @@ export default function OverallAttendancePredictor({
                 transition={{ type: "spring", stiffness: 500, damping: 28 }}
                 onClick={() => toggleDate(d.date)}
                 title={STATE[state].label}
-                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-500" : ""}`}
+                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-2 transition-colors duration-150 ${STATE[state].cls} ${isToday ? "ring-2 ring-blue-300" : ""}`}
               >
                 <span className="text-base font-bold tabular-nums">{d.date.getDate()}</span>
                 <span className="text-[10px] font-semibold opacity-70">{d.date.toLocaleDateString("en-US", { weekday: "short" })}</span>

@@ -493,7 +493,7 @@ function CalendarTabWrapper({ calendarType, handleCalendarFetch }) {
         className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 
                    dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100
                    midnight:bg-surface-1 midnight:text-gray-100
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                   focus:outline-none focus:ring-2 focus:ring-blue-300 transition"
       >
         {Object.entries(CALENDAR_TYPES).map(([value, label]) => (
           <option key={value} value={value}>

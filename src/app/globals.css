@@ -46,23 +46,23 @@
 }
 
 :root, html.dark {
-  /* One theme: a Klein blue page with pitch black comic cards. Cream text everywhere, red accent inside cards, gold marker on the page */
+  /* One theme: a midnight blue page with pitch black comic cards. Cream text everywhere, the page blue again as the accent inside cards, gold marker on the page */
   --radius: 1rem;
-  --background: #1d3fbb;
+  --background: #191970;
   --foreground: #f4efe8;
   --card: #000000; --card-foreground: #f4efe8;
   --popover: #000000; --popover-foreground: #f4efe8;
-  --primary: #e3263b; --primary-foreground: #fff4f0;
+  --primary: #191970; --primary-foreground: #fff4f0;
   --secondary: #161616; --secondary-foreground: #f4efe8;
   --muted: #161616; --muted-foreground: #bdb8b1;
   --accent: #161616; --accent-foreground: #f4efe8;
   --destructive: #ff7b6e;
   --border: rgb(255 255 255 / 0.08); --input: rgb(255 255 255 / 0.1); --ring: #f2b84b;
-  --chart-1: #5fe39a; --chart-2: #f5c84b; --chart-3: #ff7b6e; --chart-4: #7fb8ff; --chart-5: #e3263b;
-  --sidebar: #000000; --sidebar-foreground: #f4efe8; --sidebar-primary: #e3263b; --sidebar-primary-foreground: #fff4f0;
+  --chart-1: #5fe39a; --chart-2: #f5c84b; --chart-3: #ff7b6e; --chart-4: #7fb8ff; --chart-5: #b0b0fa;
+  --sidebar: #000000; --sidebar-foreground: #f4efe8; --sidebar-primary: #191970; --sidebar-primary-foreground: #fff4f0;
   --sidebar-accent: #161616; --sidebar-accent-foreground: #f4efe8; --sidebar-border: rgb(255 255 255 / 0.08); --sidebar-ring: #f2b84b;
 
-  /* attendance colours, bright for black cards; a miss is coral so it never reads as the red accent */
+  /* attendance colours, bright for black cards; a miss is coral so it stays softer than an error */
   --hl-mint: rgb(95 227 154 / 0.14);   --hl-mint-ink: #8ff0b6;
   --hl-butter: rgb(245 200 75 / 0.14); --hl-butter-ink: #f7d67a;
   --hl-rose: rgb(255 123 110 / 0.14);  --hl-rose-ink: #ffa79c;
@@ -74,12 +74,12 @@
   --ink-1: #f4efe8; --ink-2: #bdb8b1; --ink-3: #86827c;
   --on-accent: #fff4f0;
   --marker: #f2b84b;
-  --page-wash: #1d3fbb;
-  --deep: #0a1546; /* same blue, much darker: the comic card shadow */
+  --page-wash: #191970;
+  --deep: #07072b; /* same blue, much darker: the comic card shadow */
   --card-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.55);
 }
 
-/* full-screen pages (Settings, Privacy, Stored data) sit on black, not on the oxblood page */
+/* full-screen pages (Settings, Privacy, Stored data) sit on black, not on the blue page */
 .fixed.inset-0.bg-background { background: #000000; }
 
 .dark {
@@ -201,8 +201,8 @@
   --color-zinc-50: #fbf6ec; --color-zinc-100: #f4ecdd; --color-zinc-200: #e5dac6; --color-zinc-300: #cbbfa9; --color-zinc-400: #a39c8f; --color-zinc-500: #7e7f86; --color-zinc-600: #5a6377; --color-zinc-700: #3a4760; --color-zinc-800: #1c2e48; --color-zinc-900: #15243a; --color-zinc-950: #0e1a2b;
   --color-stone-50: #fbf6ec; --color-stone-100: #f4ecdd; --color-stone-200: #e5dac6; --color-stone-300: #cbbfa9; --color-stone-400: #a39c8f; --color-stone-500: #7e7f86; --color-stone-600: #5a6377; --color-stone-700: #3a4760; --color-stone-800: #1c2e48; --color-stone-900: #15243a; --color-stone-950: #0e1a2b;
 
-  /* Accent: red inside cards (mapped onto blue so old screens follow); gold --marker is for things on the page */
-  --color-blue-50: #fdeaec; --color-blue-100: #fbd0d5; --color-blue-200: #f6a1ab; --color-blue-300: #f06e7d; --color-blue-400: #ea4558; --color-blue-500: #e3263b; --color-blue-600: #c91c30; --color-blue-700: #a81627; --color-blue-800: #86121f; --color-blue-900: #640d17; --color-blue-950: #3d080e;
+  /* Accent: 500 and up are fills (500 is the page blue); 50-400 are pale tints for text, lines and rings, since the page blue is unreadable on black */
+  --color-blue-50: #f1f1ff; --color-blue-100: #dedeff; --color-blue-200: #c8c8ff; --color-blue-300: #b0b0fa; --color-blue-400: #9c9cf5; --color-blue-500: #191970; --color-blue-600: #20208a; --color-blue-700: #2a2aa0; --color-blue-800: #16165e; --color-blue-900: #191970; --color-blue-950: #101048;
   --color-orange-50: #fef3e8; --color-orange-100: #fde3c9; --color-orange-200: #fac896; --color-orange-300: #f6aa66; --color-orange-400: #f49a4e; --color-orange-500: #f28c38; --color-orange-600: #ec7b22; --color-orange-700: #c9621a; --color-orange-800: #a04e17; --color-orange-900: #7a3c14; --color-orange-950: #4a230b;
   --color-indigo-50: #fef3e8; --color-indigo-100: #fde3c9; --color-indigo-200: #fac896; --color-indigo-300: #f6aa66; --color-indigo-400: #f49a4e; --color-indigo-500: #f28c38; --color-indigo-600: #ec7b22; --color-indigo-700: #c9621a; --color-indigo-800: #a04e17; --color-indigo-900: #7a3c14; --color-indigo-950: #4a230b;
 
@@ -268,7 +268,7 @@ h1, h2, h3, .font-display, .font-extrabold {
   box-shadow: 2px 2px 0 var(--deep);
 }
 ::selection { background: var(--color-blue-500); color: var(--on-accent); }
-input, textarea { caret-color: var(--color-blue-600); }
+input, textarea { caret-color: var(--color-blue-300); }
 
 .tabular-nums, .num { font-variant-numeric: tabular-nums; }
 
@@ -350,13 +350,13 @@ html.lenis, html.lenis body { height: auto; }
   padding: 2px;
   background: conic-gradient(
     from var(--neon-angle),
-    var(--color-blue-500),
-    var(--color-blue-200) 12%,
-    var(--color-blue-500) 25%,
-    var(--color-blue-700) 50%,
-    var(--color-blue-500) 75%,
-    var(--color-blue-200) 87%,
-    var(--color-blue-500)
+    var(--color-blue-300),
+    var(--color-blue-50) 12%,
+    var(--color-blue-300) 25%,
+    var(--color-blue-600) 50%,
+    var(--color-blue-300) 75%,
+    var(--color-blue-50) 87%,
+    var(--color-blue-300)
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -367,8 +367,8 @@ html.lenis, html.lenis body { height: auto; }
 .neon-live::after {
   inset: 0; /* glow starts at the edge, no dark gap */
   box-shadow:
-    0 0 10px 1px color-mix(in oklab, var(--color-blue-500) 60%, transparent),
-    0 0 32px 6px color-mix(in oklab, var(--color-blue-500) 28%, transparent);
+    0 0 10px 1px color-mix(in oklab, var(--color-blue-300) 60%, transparent),
+    0 0 32px 6px color-mix(in oklab, var(--color-blue-300) 28%, transparent);
   animation: neon-breathe 2.4s ease-in-out infinite;
   z-index: -1;
 }
